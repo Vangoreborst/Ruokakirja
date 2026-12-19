@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<title>Ruokakirja</title>
+<meta name="claude:search" content="Ruokakirja on suomenkielinen reseptikirja ja kokkausapuri. Siihen tallennetaan reseptit, kuvat ja tähtiarvostelut, ja kokkaus-tilassa useasta ruoasta rakennetaan ajastettu aikajana grillille, liedelle ja uunille. Mukana lihojen kypsyyslämpötilat.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2E6B5B">
+<meta name="description" content="Oma reseptikirja ja kokkausapuri – reseptit, ostoslista, kokkausaikajana ja päiväkirja.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ECEBE6;--sf:#FBFAF7;--ink:#1E2226;--mu:#666B70;--ac:#2E6B5B;--hot:#D9481F;--st:#D99A0B;--ln:#DAD8D0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181A;--sf:#1F2427;--ink:#ECEDEA;--mu:#9AA1A5;--ac:#6FBFA5;--hot:#FF7A4D;--st:#F0B93A;--ln:#2E3438;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15181A;--sf:#1F2427;--ink:#ECEDEA;--mu:#9AA1A5;--ac:#6FBFA5;--hot:#FF7A4D;--st:#F0B93A;--ln:#2E3438;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif}
+#v{max-width:640px;margin:0 auto;padding:18px 16px 170px}
+h1{font:800 34px/1.05 "Bricolage Grotesque",Figtree,sans-serif;margin:6px 0 16px;letter-spacing:-.02em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--ln);background:var(--sf);border-radius:12px;padding:9px 13px;cursor:pointer}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+[data-theme="dark"] button.pri,:root:not([data-theme="light"]) button.pri{color:#10201a}
+input,select,textarea{width:100%;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:9px 11px}
+textarea{resize:vertical}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 0}
+label input,label select,label textarea{margin-top:4px;color:var(--ink);font-size:16px}
+.srch{margin-bottom:14px}
+.em{color:var(--mu);padding:24px 4px}
+.rc{display:flex;gap:12px;align-items:center;background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:10px;margin-bottom:10px;cursor:pointer}
+.rc b{display:block;font:600 17px "Bricolage Grotesque",Figtree,sans-serif}
+.rc small{display:block;color:var(--mu)}
+.th{width:64px;height:64px;border-radius:14px;background:var(--bg);display:grid;place-items:center;font-size:28px;overflow:hidden;flex:none}
+.th img{width:100%;height:100%;object-fit:cover}
+.stars{color:var(--st);letter-spacing:2px}
+.fab{position:fixed;right:18px;bottom:calc(86px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;font-size:30px;line-height:1;background:var(--hot);border:0;color:#fff;padding:0;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:5}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--sf);border-top:1px solid var(--ln);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:6}
+nav button{flex:1;border:0;background:none;font-size:12px;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0}
+nav button span{font-size:21px}
+nav button.on{color:var(--ac);font-weight:600}
+#tb{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;overflow-x:auto;padding:0 12px;z-index:6}
+.tc{flex:none;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:10px 16px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.tc b{font-variant-numeric:tabular-nums;margin-left:6px}
+.tc.fin{background:var(--hot);color:#fff;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){.tc.fin{animation:none}}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ctl button{grid-column:1/3;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chips button{border-radius:999px;font-size:14px}
+.tl{position:relative;margin-top:8px;padding-left:2px}
+.tk{display:flex;gap:12px;margin-bottom:12px;position:relative}
+.tk:before{content:"";position:absolute;left:33px;top:48px;bottom:-14px;width:2px;background:var(--ln)}
+.tk:last-child:before{display:none}
+.tm{width:68px;flex:none;text-align:center}
+.tm b{display:block;font:800 22px "Bricolage Grotesque",Figtree,sans-serif;font-variant-numeric:tabular-nums}
+.tm small{color:var(--mu);display:block}
+.tm span{font-size:22px}
+.bd{flex:1;min-width:0;background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:12px}
+.tk.on .bd{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot)}
+.tk.dn{opacity:.5}
+.nm{font:600 17px "Bricolage Grotesque",Figtree,sans-serif;border:0;background:none;padding:0 0 4px}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.gr label:first-child{grid-column:1/3}
+.ac{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ghost{width:100%;margin-top:6px;color:var(--mu)}
+#sh{display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:20;padding-top:env(safe-area-inset-top,0px)}
+#sh.open{display:block}
+.sp{max-width:640px;margin:0 auto;padding:12px 16px calc(40px + env(safe-area-inset-bottom,0px))}
+.bar{display:flex;justify-content:space-between;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+.ti{font:800 28px/1.1 "Bricolage Grotesque",Figtree,sans-serif;border:0;background:none;padding:6px 0}
+.ph{display:flex;gap:8px;overflow-x:auto;padding:6px 0}
+.ph img{height:120px;border-radius:14px;flex:none}
+.add{flex:none;height:120px;min-width:110px}
+.big button{font-size:30px;padding:2px 6px;border:0;background:none;color:var(--ln)}
+.big button.on{color:var(--st)}
+.del{margin-top:24px;color:var(--hot);width:100%}
+table{width:100%;border-collapse:collapse;background:var(--sf);border-radius:16px;overflow:hidden}
+td{padding:11px 12px;border-bottom:1px solid var(--ln);vertical-align:top}
+td:nth-child(2){font:800 18px "Bricolage Grotesque",Figtree,sans-serif;white-space:nowrap}
+td small{display:block;color:var(--mu)}
+#ts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(130px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:30;display:none;max-width:90%}
+h2{font:600 19px "Bricolage Grotesque",Figtree,sans-serif;margin:24px 0 10px}
+.go{width:100%;font-size:18px;padding:16px;border-radius:16px}
+.cc{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:14px;margin-bottom:12px}
+.cc.fin{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot)}
+.ct{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.ct b{font:600 19px "Bricolage Grotesque",Figtree,sans-serif}
+.ct span{font:800 24px "Bricolage Grotesque",Figtree,sans-serif}
+.pg{height:8px;background:var(--bg);border-radius:9px;overflow:hidden;margin-bottom:8px}
+.pg i{display:block;height:100%;background:var(--hot)}
+.cc small,.mu{display:block;color:var(--mu)}
+.pt{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:12px;margin-top:14px}
+.ig{display:grid;grid-template-columns:1fr 66px 78px 38px;gap:6px;margin:6px 0}
+.ig input{padding:8px 9px;min-width:0}
+.ig button{padding:0}
+.fs{position:relative;display:inline-block;color:var(--ln);letter-spacing:2px}
+.fs i{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:var(--st);font-style:normal}
+a.wa{display:inline-block;padding:9px 13px;border-radius:12px;background:var(--ac);color:#fff;text-decoration:none}
+.sg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.sg button{padding:7px 12px;border-radius:999px;font-size:15px}
+.ch{display:flex;gap:14px;align-items:center;margin-bottom:10px}.dl{width:124px;height:124px;flex:none}.dl .bg{fill:none;stroke:var(--ln);stroke-width:7}.dl .pgc{fill:none;stroke:var(--hot);stroke-width:7;stroke-linecap:round}.dl line{stroke:var(--mu);stroke-width:2}.dl .hand{stroke:var(--ink);stroke-width:3;stroke-linecap:round}.dl .hub{fill:var(--ink)}.dt{min-width:0;flex:1}.dt b{display:block;font:600 18px "Bricolage Grotesque",Figtree,sans-serif}.dg{display:block;font:800 34px "Bricolage Grotesque",Figtree,sans-serif;font-variant-numeric:tabular-nums}.dt small{display:block;color:var(--mu)}
+
+.rc{position:relative}.rc:has(.stars){transition:transform .12s}.chips button{white-space:nowrap}nav button{min-width:0}nav button span{font-size:20px}
+input[type=checkbox]{accent-color:var(--ac)}details{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:12px;margin-top:12px}summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<div id="v"></div>
+<div id="sh"></div>
+<div id="tb"></div>
+<div id="ts"></div>
+<input type="file" id="ph" accept="image/*" hidden>
+<nav>
+<button data-a="nav" data-v="r"><span>🍽️</span>Reseptit</button>
+<button data-a="nav" data-v="k"><span>🔥</span>Kokkaus</button>
+<button data-a="nav" data-v="t"><span>🌡️</span>Lämpötilat</button>
+<button data-a="nav" data-v="m"><span>⚙️</span>Muut</button>
+</nav>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const pad=n=>String(n).padStart(2,'0');
+const TOOLS=['Kamado','Weber','Uuni','Levy','Airfryer','Mikro','Leivänpaahdin','Muu'];
+const TI={Kamado:'🔥',Weber:'🍖',Uuni:'♨️',Levy:'🍳',Airfryer:'💨',Mikro:'📡',Leivänpaahdin:'🍞',Muu:'🔧'};
+const SEED=[
+['Moussaka (uuni tai grilli)','Eemeli ja Suvi',4,'600 g jauhelihaa\n1–2 munakoisoa\n2 kesäkurpitsaa\n2 punasipulia\nValkosipulia\nTuoretta timjamia\n1 kanelitanko\n1 laakerinlehti\nTomaattimurskaa ja tomaattipyrettä\nMozzarellaa ja parmigiano-reggianoa\nBechamel: 1 l maitoa, 100 g voita, 130 g vehnäjauhoja, muskottia, keltuainen','1. Jauhelihakastike ensin: sipuli, valkosipuli, tomaattipyree, laakeri ja kaneli, sitten jauheliha, lopuksi tomaattimurska. Hauduta.\n2. Munakoisot ja kesäkurpitsat timjamilla ja öljyllä 200 °C n. 20 min (tai grillipannulla).\n3. Bechamel: voi ja jauhot, maito vähitellen, lopuksi muskotti, keltuainen ja parmesaani.\n4. Kerrokset: kasvikset, jauheliha, bechamel, mozzarella ja parmesaani.\n5. Uuniin tai grilliin 200 °C 30–40 min.','Ei tarvitse perunaa. Iso annos, yksi vuoka ei aina riitä. Kastikkeen ja kasvikset voi jakaa kahdelle kokille.'],
+['Shish Taouk ja toum','Eemeli',4,'600 g kanan rintafileitä tai paistileikettä\n2 dl turkkilaista jogurttia\n3 rkl sitruunamehua\n3 valkosipulinkynttä\n2 rkl oliiviöljyä\n1 rkl tomaattipyrettä\n1 tl paprikajauhetta\n1 tl suolaa\n½ tl mustapippuria\n½ tl kuminaa\nToum: 1 valkosipulipää, 1 tl suolaa, 2–2,5 dl neutraalia öljyä, 1–2 rkl sitruunamehua, 1–2 rkl jääkylmää vettä','1. Sekoita marinadi, lisää kana ja marinoi vähintään 2 h, mielellään yön yli.\n2. Pujota vartaisiin.\n3. Grillaa tai paista kuumalla pannulla 10–12 min.\n4. Toum: jauha valkosipuli ja suola tahnaksi, lisää öljy ohuena nauhana, välillä sitruunaa ja vettä. Paksua ja ilmavaa.','Tarjoa riisin, tabboulehin tai pitaleivän kanssa.'],
+['Bang Bang -kanavartaat','Suvi',8,'1,2 kg kanan paistileikettä\n2 rkl oliiviöljyä\n2 tl paprikajauhetta\n2 tl valkosipulijauhetta\n1 tl chilijauhetta\n1,5 tl suolaa\n1 tl pippuria\nKastike: 4 dl majoneesia, 1,2 dl sweet chiliä, 4 rkl srirachaa, 1 limen mehu\nKoristeeksi lime, chili, kevätsipuli','1. Paloittele kana ja mausta.\n2. Sekoita kastike, ota puolet sivuun tarjoiluun.\n3. Pujota vartaisiin ja grillaa keskilämmöllä.\n4. Kun lähes kypsää, sivele kastikkeella ja karamellisoi.\n5. Grillaa lime ja koristele.','Puolikas kastikemäärä riittää ensi kerralla (8 vartaalle).'],
+['Lohjan alppimajapata (kamado)','Eemeli',6,'Naudan ulkopaistia\nPekonia\nPorkkanaa\nSipulia\nValkosipulia\nHerkkusieniä\nSuolaa ja pippuria\nLaakerinlehti\nPaprikamaustetta\nLiha- ja kasvisliemikuutio\nPunaviiniä\nOmenapuun oksa savuun\nHiiliä ja brikettejä','1. Paista pekonit pannulla, pataan.\n2. Paista lihan pinnat voissa, pataan.\n3. Paista kasvikset (ei valkosipulia), pataan.\n4. Liemi: vesi, viini, kuutiot, valkosipuli, mausteet, keitä 15 min, pataan.\n5. Grilli 130–150 °C savustuslautasella, pata grilliin 3 h.',''],
+['Pizzataikina (yön yli)','Eemeli',4,'1000 g 00-jauhoja\n650 g viileää vettä\n26 g hienoa merisuolaa\n2 g kuivahiivaa','1. Sekoita taikina, lepää 30 min, taittele pari kertaa.\n2. Jääkaappiin yön yli.\n3. Jaa n. 250 g palloihin, kylmäkohota 1–2 vrk kannellisessa astiassa.\n4. Huoneenlämpöön n. 3 h ennen paistoa, niin pohja ei palaudu.','Pelkkä jauho, vesi, suola ja hiiva.'],
+['Kanaa kung po','Suvi',2,'400 g kanaa\nKesäkurpitsa\nSuippopaprika\n2 porkkanaa\nSipuli\n3 mietoa chiliä\n3 valkosipulinkynttä\nInkivääriä\n0,5 dl cashewpähkinöitä\nSoijaa n. 0,5 dl\n2 rkl valkoviinietikkaa\nOliiviöljyä','1. Suikaloi kasvikset.\n2. Paista kana kypsäksi, siirrä sivuun.\n3. Kypsennä porkkana, kesäkurpitsa ja paprika reilu 10 min, lisää sipulit, inkivääri ja etikka.\n4. Kana, cashewit ja soija takaisin, hauduta n. 5 min.','Kylkeen basmatiriisiä.'],
+['Korealainen kastike','Suvi',4,'1 rkl hoisinia\nReilu puoli pulloa soijaa\nValkoviinietikkaa (ranneliike)\n4 valkosipulinkynttä\n1 chili ilman siemeniä\nPurjosipulin varsi\n1–2 rkl hunajaa\nOliiviöljyä\nSuolaa ja pippuria\nRuohosipulia päälle','Keitä kasaan miedolla lämmöllä. Ruohosipulia päälle.',''],
+['Grillattu mozzarella-pekonileipä','Eemeli (Jamie Oliver)',4,'Maalaisleipäviipaleita, 2 kpl/leipä (1,5–2 cm)\nMozzarellaa\nPekonia\nMarinadi: 1,5–2 dl oliiviöljyä, 1 sitruunan mehu ja puolet kuoresta, 1 chili, 1 valkosipuli, timjamia','1. Sekoita marinadi, mozzarellasiivut (1 cm) marinadiin n. 30 min.\n2. Sivele leipiä marinadilla, kasaa leipä ja mozzarella.\n3. Kääri pekonilla tiukasti.\n4. Grillaa maltilla, kunnes pekoni on kypsää ja saanut värin.','Ilman pekonia: hidas grillaus, ettei juusto valu.'],
+['Kukkakaaligratiini','Eemeli',4,'Kukkakaali\nPekonia\n2 dl kermaa (tai maitoa) ja maizenaa\nMuskottia, suolaa, valkopippuria\nJuustoraastetta (emmental)','1. Keitä kukkakaali al denteksi.\n2. Suurusta kerma, mausta.\n3. Paista pekoni vähän.\n4. Kukkakaali vuokaan, pekoni, kastike ja juusto päälle.\n5. 180–200 °C 15–30 min, kunnes ruskistunut.','']
+];
+function T(name,off,dur,tool,temp,core,note,rid,spice){return{id:uid(),name,off,dur,tool,temp,core,note,rid,spice,done:false}}
+const PRE=[
+{n:'Nyhtöpossu (kamado)',f:p=>[T('Kamado lämpimäksi ja tasaiseksi',390,30,'Kamado','120 °C','','Hiilet ja savupuu valmiiksi.'),T('Kassleri tai possu kamadoon',360,300,'Kamado','120–130 °C','93–95 °C','Mittaa paksuimmasta kohdasta. Folioi, jos pinta tummuu liikaa.'),T('Lepo folioituna',60,45,'Muu','','','Folioon ja pyyhkeeseen.'),T('Revi liha ja sekoita liemeen',15,10,'Muu','','','')]},
+{n:'Riisi',f:p=>[T('Riisivesi kiehumaan',30,8,'Levy','','',p+' annosta: noin '+Math.round(p*75)+' g ('+(p*.9).toFixed(1)+' dl) riisiä ja vettä noin '+(p*1.8).toFixed(1)+' dl.'),T('Riisi kattilaan, kansi, miedolle',20,12,'Levy','','',''),T('Riisi vetäytymään levyltä',8,8,'Levy','','','Kansi kiinni, älä availe.')]},
+{n:'BBQ-kastike',f:p=>[T('BBQ-kastike haudutukseen',75,40,'Levy','Miedolla','','Sekoita välillä. Maista ja säädä makeutta ja happamuutta.')]},
+{n:'Kanavartaat',f:p=>[T('Marinoi kana',200,120,'Muu','','','Vähintään 2 h.'),T('Grillaa vartaat',20,12,'Weber','keskilämpö','75 °C','Käännä välillä.'),T('Sivele kastike, karamellisoi',8,3,'Weber','','','')]}
+];
+const MEAT=[['Kana, rinta','75 °C',''],['Kana, reisi','80–85 °C','pehmenee korkeammassa'],['Possu, paisti','70 °C','lepo 5–10 min'],['Nyhtöpossu','93–95 °C','120–130 °C, 4–6 h'],['Nauta, medium rare','55 °C','lepo 10 min'],['Nauta, medium','60 °C',''],['Nauta, kypsä','70 °C',''],['Lammas, medium','60 °C',''],['Lohi','52–56 °C','nousee vielä levossa'],['Jauheliha, pihvit','72 °C',''],['Riisi','12 + 8 min','75 g/annos, vettä 2× tilavuus']];
+let S,V='k',O=null,PT=null,NF=null,JE=null,XT=null,cf=null,wl=null,ac;
+let recipeCatFilter='',recipeFavOnly=false,shopSelected=new Set();
+const K='ruokakirja_v1';
+function load(){try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!Array.isArray(S.r)){S={r:SEED.map((x,i)=>({id:uid(),t:x[0],src:x[1],p:x[2],i:x[3],s:x[4],n:x[5],rt:0,ph:[],ts:Date.now()-i})),t:[],tm:[],eat:'18:00',p:4,q:''}}
+S.t=S.t||[];S.tm=S.tm||[]}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Tallennus ei onnistunut, tila voi olla täynnä. Poista kuvia.')}}
+function toast(m){const e=$('#ts');e.textContent=m;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2600)}
+const ask=k=>{if(cf===k)return true;cf=k;toast('Napauta uudelleen poistaaksesi');setTimeout(()=>{if(cf===k)cf=null},4000);return false};
+const mm=n=>{n=((Math.round(n)%1440)+1440)%1440;return pad(Math.floor(n/60))+':'+pad(n%60)};
+const eatMin=()=>{const a=(S.eat||'18:00').split(':').map(Number);return a[0]*60+(a[1]||0)};
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const cur=()=>S.r.find(x=>x.id===O);
+const fr=n=>String(Math.round(n*100)/100).replace('.',',');
+const stars=r=>{r=+r||0;return `<span class="fs"><i style="width:${r*20}%">★★★★★</i>★★★★★</span>${r?' '+fr(r)+'/5':''}`};
+const card=r=>`<div class="rc" data-a="open" data-id="${esc(r.id)}"><div class="th">${r.ph&&r.ph[0]?`<img src="${esc(r.ph[0])}" alt="">`:'🍽️'}</div><div><b>${esc(r.t)}</b><small>${esc(r.src||'')}${r.p?', '+esc(r.p)+' annosta':''}${r.tot?', n. '+esc(r.tot)+' min':''}</small><span class="stars">${stars(r.rt)}</span></div></div>`;
+function list(){const q=(S.q||'').toLowerCase();const L=S.r.filter(r=>(!recipeCatFilter||r.cat===recipeCatFilter)&&(!recipeFavOnly||r.fav)&&(r.t+' '+(r.parts||[]).map(p=>(p.ings||[]).map(i=>i.n).join(' ')+' '+p.text).join(' ')).toLowerCase().includes(q)).sort((a,b)=>(b.fav||0)-(a.fav||0)||(b.rt||0)-(a.rt||0)||b.ts-a.ts);return L.length?L.map(card).join(''):'<p class="em">Ei reseptejä. Lisää uusi plusnapista.</p>'}
+const rView=()=>`<h1>Reseptit</h1><button class="go" data-a="aqnew">✨ Kysy tekoälyltä uutta ruokaa</button><div style="height:8px"></div><button class="go" data-a="imptxt">Tuo resepti tekstistä</button><div style="height:12px"></div><input class="srch" type="search" placeholder="Hae reseptejä" data-g="q" value="${esc(S.q)}"><div class="chips"><button data-a="filtercat" data-cat="">Kaikki</button><button data-a="filtercat" data-cat="Grilli & Kamado">🔥 Grilli</button><button data-a="filtercat" data-cat="Pääruoka">Pääruoat</button><button data-a="filtercat" data-cat="Lisuke">Lisukkeet</button><button data-a="filtercat" data-cat="Kastike">Kastikkeet</button><button data-a="filterfav">★ Suosikit</button></div><div id="lst">${list()}</div><button class="fab" data-a="new" aria-label="Uusi resepti">+</button>`;
+function tk(t,E){const st=E-t.off,n=nowMin(),on=!t.done&&n>=st&&n<st+t.dur;const d=`data-k="t" data-id="${t.id}"`;
+return `<div class="tk${t.done?' dn':''}${on?' on':''}"><div class="tm"><b>${mm(st)}</b><small>${t.dur} min</small><span>${TI[t.tool]||'🔧'}</span></div><div class="bd">
+<input class="nm" ${d} data-f="name" value="${esc(t.name)}">
+<div class="gr"><label>Väline<select ${d} data-f="tool">${TOOLS.map(o=>`<option${o===t.tool?' selected':''}>${o}</option>`).join('')}</select></label>
+<label>Lämpö<input ${d} data-f="temp" value="${esc(t.temp)}"></label>
+<label>Sisälämpö<input ${d} data-f="core" value="${esc(t.core)}"></label>
+<label>Alkaa (min ennen syöntiä)<input type="number" inputmode="numeric" ${d} data-f="off" value="${esc(t.off)}"></label>
+<label>Kesto (min)<input type="number" inputmode="numeric" ${d} data-f="dur" value="${esc(t.dur)}"></label><label>Mausteet<input ${d} data-f="spice" value="${esc(t.spice||'')}"></label></div>
+<textarea rows="2" placeholder="Vinkit ja muistiinpanot" ${d} data-f="note">${esc(t.note)}</textarea>
+<div class="ac"><button class="pri" data-a="tmr" data-id="${t.id}">⏱ Ajastin ${esc(t.dur)} min</button><button data-a="done" data-id="${t.id}">${t.done?'Avaa':'Valmis'}</button>${t.rid?`<button data-a="open" data-id="${esc(t.rid)}">Resepti</button>`:''}<button data-a="deltk" data-id="${t.id}">Poista</button></div></div></div>`}
+function kView(){const E=eatMin(),L=[...S.t].sort((a,b)=>b.off-a.off);
+return `<h1>Kokkaus</h1><div class="ctl"><label>Syöntiaika<input type="time" data-g="eat" value="${esc(S.eat)}"></label><label>Annoksia<input type="number" min="1" inputmode="numeric" data-g="p" value="${esc(S.p)}"></label><button data-a="wl">${wl?'✓ Näyttö pysyy päällä':'Pidä näyttö päällä'}</button></div>
+<div class="chips">${PRE.map((p,i)=>`<button data-a="pre" data-n="${i}">+ ${esc(p.n)}</button>`).join('')}<button data-a="own">+ Oma vaihe</button></div>
+<div class="tl">${L.length?L.map(t=>tk(t,E)).join(''):'<p class="em">Lisää ruoka yltä tai avaa resepti ja paina Kokkaa tämä. Vaiheet järjestyvät syöntiajan mukaan, ja kaikkia aikoja voi muuttaa.</p>'}</div>${S.t.length?'<button class="ghost" data-a="clr">Tyhjennä suunnitelma</button>':''}`}
+const tView=()=>`<h1>Lämpötilat</h1><table>${MEAT.map(r=>`<tr><td>${r[0]}<small>${r[2]}</small></td><td>${r[1]}</td></tr>`).join('')}</table><p class="em">Ohjearvoja. Tarkista aina pakkauksen ohje ja käytä lihalämpömittaria.</p>`;
+const mView0=()=>`<h1>Muut</h1><label>Varmuuskopio. Kopioi teksti talteen tai liitä toisen puhelimen teksti tähän ja paina Lataa. Näin reseptit siirtyvät puhelimesta toiseen.<textarea id="bk" rows="8">${esc(JSON.stringify(S))}</textarea></label><div class="ac"><button class="pri" data-a="imp">Lataa tekstistä</button></div><p class="em">Tiedot tallentuvat tämän laitteen selaimeen.</p>`;
+function render(){$('#v').innerHTML={r:rView,k:kView,t:tView,m:mView}[V]();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===V))}
+function scaleAmount(a,m){if(!a)return '';const z=String(a).trim().match(/^(\d+(?:[.,]\d+)?|\d+\/\d+)$/);if(!z)return a;let n=z[1].includes('/')?(Number(z[1].split('/')[0])/Number(z[1].split('/')[1])):Number(z[1].replace(',','.'));const v=n*m;return String(Math.round(v*100)/100).replace('.',',')}
+function scalePreview(r,target){const mult=(Number(target)||Number(r.p)||1)/(Number(r.p)||1);return `<div class="cc"><b>Ainesmäärät · ${esc(target||r.p||1)} annosta</b>${(r.parts||[]).flatMap(p=>(p.ings||[]).filter(g=>g.n).map(g=>`<div style="padding:4px 0;border-bottom:1px solid var(--ln)">${esc(g.n)} <b>${esc(scaleAmount(g.a,mult))} ${esc(g.u||'')}</b></div>`)).join('')}</div>`}
+function rsheet(s){const r=cur();if(!r){s.className='';s.innerHTML='';return}
+const d=`data-k="r" data-f=`;s.className='open';
+s.innerHTML=`<div class="sp"><div class="bar"><button data-a="close">‹ Takaisin</button><button class="pri" data-a="cookr" data-id="${r.id}">Kokkaa tämä</button></div>
+<input class="ti" ${d}"t" value="${esc(r.t)}">
+<div class="ph">${(r.ph||[]).map((p,i)=>`<img src="${esc(p)}" data-a="delph" data-i="${i}" alt="Ruoan kuva">`).join('')}<button class="add" data-a="addph">📷 Lisää kuva</button></div>
+<div class="big">${[1,2,3,4,5].map(n=>`<button class="${n<=(r.rt||0)?'on':''}" data-a="star" data-n="${n}" aria-label="${n} tähteä">★</button>`).join('')}</div>
+<label>Annoksia<input type="number" inputmode="numeric" ${d}"p" value="${esc(r.p)}"></label>
+<label>Lähde<input ${d}"src" value="${esc(r.src)}"></label>
+<label>Linkki<input type="url" ${d}"link" value="${esc(r.link||'')}"></label>
+<label>Ainekset<textarea rows="8" ${d}"i">${esc(r.i)}</textarea></label>
+<label>Ohje<textarea rows="10" ${d}"s">${esc(r.s)}</textarea></label>
+<label>Muistiinpanot ja arvostelu<textarea rows="4" ${d}"n">${esc(r.n)}</textarea></label>
+<button class="del" data-a="delr" data-id="${r.id}">Poista resepti</button></div>`}
+const fmt=s=>s>=3600?Math.floor(s/3600)+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60):Math.floor(s/60)+':'+pad(s%60);
+function alarm(){try{navigator.vibrate&&navigator.vibrate([400,200,400,200,400]);ac=ac||new AudioContext();[0,.35,.7].forEach(x=>{const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=880;g.gain.value=.2;o.start(ac.currentTime+x);o.stop(ac.currentTime+x+.2)})}catch(e){}}
+function tick(){const now=Date.now();let ch=false;S.tm.forEach(x=>{if(!x.fin&&x.end<=now){x.fin=1;ch=true;alarm()}});if(ch){save();if(V==='k')render()}
+$('#tb').innerHTML=S.tm.map(x=>`<button class="tc${x.fin?' fin':''}" data-a="tdel" data-id="${x.id}">${esc(x.name)}<b>${x.fin?'Valmis!':fmt(Math.max(0,Math.round((x.end-now)/1000)))}</b></button>`).join('')}
+function shrink(f){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,720/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);res(c.toDataURL('image/jpeg',.7))};i.onerror=rej;i.src=URL.createObjectURL(f)})}
+const A={
+nav:d=>{V=d.v;render()},open:d=>{O=d.id;sheet()},close:()=>{O=null;sheet();render()},
+new:()=>{const r={id:uid(),t:'Uusi resepti',src:'',p:4,i:'',s:'',n:'',rt:0,ph:[],ts:Date.now()};S.r.push(r);save();O=r.id;sheet()},
+star:d=>{const r=cur();r.rt=r.rt===+d.n?0:+d.n;save();sheet()},
+addph:()=>$('#ph').click(),
+delph:d=>{if(ask('p'+d.i)){cur().ph.splice(+d.i,1);save();sheet()}},
+delr:d=>{if(ask('r'+d.id)){S.r=S.r.filter(x=>x.id!==d.id);save();A.close()}},
+cookr:d=>{const r=cur();S.t.push(T(r.t,60,30,'Levy','','','',r.id));save();O=null;sheet();V='k';render();toast('Lisätty kokkaukseen')},
+pre:d=>{S.t.push(...PRE[+d.n].f(S.p));save();render()},
+own:()=>{S.t.push(T('Uusi vaihe',30,15,'Levy','','',''));save();render()},
+done:d=>{const t=S.t.find(x=>x.id===d.id);t.done=!t.done;save();render()},
+deltk:d=>{if(ask('t'+d.id)){S.t=S.t.filter(x=>x.id!==d.id);save();render()}},
+clr:()=>{if(ask('clr')){S.t=[];save();render()}},
+tmr:d=>{const t=S.t.find(x=>x.id===d.id);try{ac=ac||new AudioContext();ac.resume()}catch(e){}S.tm.push({id:uid(),name:t.name,end:Date.now()+t.dur*60000});save();tick();toast('Ajastin käynnissä')},
+tdel:d=>{const x=S.tm.find(y=>y.id===d.id);if(x&&(x.fin||ask('m'+d.id))){S.tm=S.tm.filter(y=>y.id!==d.id);save();tick()}},
+wl:async()=>{try{if(wl){await wl.release();wl=null}else{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){toast('Selain ei salli tätä')}render()},
+imp:()=>{try{const j=JSON.parse($('#bk').value);if(!Array.isArray(j.r))throw 0;S=j;load2();save();render();toast('Ladattu')}catch(e){toast('Teksti ei ole kelvollinen varmuuskopio')}}
+};
+function load2(){S.t=S.t||[];S.j=S.j||[];S.rm=S.rm||[];S.r.forEach(mig);S.tm=S.tm||[];S.eat=S.eat||'18:00';S.p=S.p||4}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset)});
+document.addEventListener('input',e=>{if(e.target.dataset.g==='q'){S.q=e.target.value;$('#lst').innerHTML=list()}});
+document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
+if(d.g&&d.g!=='q'){S[d.g]=d.g==='p'?Math.max(1,+el.value||1):el.value;save();render();return}
+if(d.k==='r'){const r=cur();if(r){r[d.f]=d.f==='p'?+el.value||0:el.value;save()}}
+if(d.k==='t'){const t=S.t.find(x=>x.id===d.id);if(t){t[d.f]=d.f==='off'||d.f==='dur'?Math.max(0,+el.value||0):el.value;save();render()}}
+if(el.id==='ph'&&el.files[0]){shrink(el.files[0]).then(u=>{const r=PT||cur();(r.ph=r.ph||[]).push(u);save();sheet()}).catch(()=>toast('Kuvaa ei voitu lisätä'));el.value=''}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();if(V==='k'&&!O)render()}});
+SEED.push(
+['Nyhtöpossu (kamado)','Ruokakirja',8,'1,5–2 kg porsaan lapaa tai kassleria\n2 rkl ruokosokeria\n1 rkl suolaa\n1 rkl paprikajauhetta\n1 tl valkosipulijauhetta\n1 tl mustapippuria\nSinappia pintaan\nSavupuuta (omena tai hikkori)','1. Sivele liha ohuesti sinapilla, hiero mausteseos pintaan ja anna olla vähintään 1 h (mieluiten yön yli).\n2. Vakauta kamado 120–130 °C epäsuoralle, lisää savupuu.\n3. Liha grilliin, kunnes sisälämpö on 93–95 °C (noin 5–8 h). Folioi, jos pinta tummuu liikaa.\n4. Lepo folioituna ja pyyhkeessä 45–60 min.\n5. Revi haarukoilla ja sekoita liemeen tai BBQ-kastikkeeseen.','Ajat ovat ohjeellisia, lihan koko ratkaisee.'],
+['BBQ-kastike (perus)','Ruokakirja',8,'2 dl ketsuppia\n0,5 dl ruskeaa sokeria\n0,5 dl omenaviinietikkaa\n1 rkl sinappia\n1 rkl worcestershirekastiketta\n1 tl savupaprikaa\n1 tl valkosipulijauhetta\nSuolaa ja pippuria','1. Sekoita kaikki kattilassa.\n2. Hauduta miedolla 20–30 min, sekoita välillä.\n3. Maista ja säädä makeutta ja happamuutta.','Sopii nyhtöpossulle.'],
+['Kamado-broilerinkoivet','Ruokakirja',4,'8 broilerin koipireittä\n2 rkl öljyä\n2 tl paprikajauhetta\n1 tl valkosipulijauhetta\n1 tl suolaa\n½ tl pippuria\nSavupuuta','1. Mausta koivet öljyllä ja mausteilla.\n2. Kamado 200–220 °C epäsuoralle, savupuu mukaan.\n3. Grillaa kansi kiinni 45–55 min, käännä kerran.\n4. Valmis, kun sisälämpö on 80–85 °C. Lepo 5 min.','Ajat ovat ohjeellisia.'],
+['Jauhelihakeitto','Suvi',4,'400 g jauhelihaa\nParsakaalia\nKesäkurpitsa\nKevätsipulia\nSelleriä\n2 porkkanaa\n2 lihaliemikuutiota ja 1 kasvisliemikuutio','1. Keitä porkkanat ja kesäkurpitsa liemikuutioiden kanssa.\n2. Paista sellerit pannulla hetki, lisää jauheliha ja ruskista.\n3. Lisää parsakaali keittoon, anna kiehua hetki.\n4. Lisää jauheliha ja sellerit, lopuksi kevätsipuli.',''],
+['Sienikeitto','Suvi',4,'Sieniä\nNokare voita\nSipuli\n2 rkl vehnäjauhoja\n1–2 kasvisliemikuutiota\nKoskenlaskija ruoka & dippi\n1 purkki kermaa\nLehtipersiljaa','1. Haihduta sienistä nesteet kattilassa.\n2. Lisää voi ja sipuli, kun sipulit ovat kuullottuneet lisää jauhot.\n3. Vettä niin, että sienet peittyvät, sekä kuutiot, ruoka & dippi ja kerma.\n4. Lopuksi persilja.',''],
+['Banaanipannarit','Suvi',2,'1 banaani\n2 kananmunaa\nRipaus suolaa\nVoita tai gheetä paistoon\nHalutessa: 30 g heraproteiinia, vaniljauutetta, kaakaota, kanelia','1. Muussaa banaani ja sekoita munat joukkoon.\n2. Paista pannulla voissa tai gheessä.\n3. Tarjoa marjojen kanssa.',''],
+['Lämmin pastasalaatti','Suvi',4,'2 pientä paprikaa\n4 tomaattia\n2 sipulia\n200 g fetajuustoa\n200 g pastaa\nKourallinen tuoretta oreganoa','1. Pilko kasvikset isoiksi paloiksi, pyörittele öljyssä, mausta ja paahda uunissa 200 °C n. 30 min.\n2. Keitä pasta, valuta ja jäähdytä.\n3. Silppua yrtit ja murenna feta.\n4. Sekoita paahdetut kasvikset pastan joukkoon, viimeistele yrteillä ja fetalla.',''],
+['Pesto','Suvi',4,'1–2 valkosipulinkynttä\n½ tl karkeaa suolaa\n1 iso ruukku basilikaa\n30 g auringonkukansiemeniä\n50 g parmesaania\n½–1 dl oliiviöljyä\nMustapippuria','Jauha valkosipuli ja suola, lisää basilika, siemenet ja parmesaani, lopuksi öljy. Mausta.','Ainekset keskustelusta, vaiheet yleinen perusohje.'],
+['Hampuri- ja caesarkastike','Suvi',4,'Hampurilaiskastike: 1–2 dl majoneesia, pari rkl ketsuppia, 1 rkl sinappia, tuore chili, valkosipulijauhetta, suolaa, pippuria\nCaesarkastike: 2 valkosipulinkynttä, ½ sitruunan mehu, 1 dl majoneesia, mustapippuria, hitunen sinappia','Sekoita kummankin kastikkeen ainekset keskenään.',''],
+['Kanakastike','Suvi',3,'480 g kanan sisäfileetä\nSipuli\nPaprika\n1 prk mustapippuriruokakermaa\nKoskenlaskija juoksevaa, muutama rkl','1. Paista sipulit ja paprika voissa tai öljyssä.\n2. Lisää kana ja paista kypsäksi.\n3. Lisää ruokakerma ja Koskenlaskija, hauduta kannen alla 5 min.','Kerman tilalle voi kokeilla kookosmaitoa.']);
+const mkR=(x,i)=>({id:uid(),t:x[0],src:x[1],p:x[2],i:x[3],s:x[4],n:x[5],rt:0,ph:[],ts:Date.now()-i});
+function load3(){load2();SEED.forEach((x,i)=>{if(!S.r.some(r=>r.t===x[0])&&!S.rm.includes(x[0]))S.r.push(mig(mkR(x,i)))});save()}
+function nav(){$('nav').innerHTML=[['k','🔥','Kokkaus'],['r','📖','Reseptit'],['s','🛒','Ostokset'],['j','📓','Päiväkirja'],['m','⚙️','Asetukset']].map(a=>`<button data-a="nav" data-v="${a[0]}"><span>${a[1]}</span>${a[2]}</button>`).join('')}
+const jcur=()=>S.j.find(x=>x.id===JE);
+const clk=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const dh=s=>{const m=Math.round(Math.abs(s)/60);return m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min'};
+function cookCard(x){const n=Date.now(),st=x.start||n,rem=Math.round((x.end-n)/1000),fin=rem<=0,pc=Math.min(100,Math.max(0,(n-st)/((x.end-st)||1)*100)),i=`data-id="${x.id}"`;
+return `<div class="cc${fin?' fin':''}"><div class="ct"><b>${TI[x.tool]||'🔧'} ${esc(x.name)}</b><span>${fin?'Valmis, '+dh(rem)+' sitten':'Jäljellä '+dh(rem)}</span></div><div class="pg"><i style="width:${pc}%"></i></div>
+<small>Aloitettu klo ${clk(st)}, valmis klo <b>${clk(x.end)}</b>.${x.temp?' Lämpö '+esc(x.temp)+'.':''}${x.core?' Tavoite '+esc(x.core)+'.':''}</small>${x.spice?`<small>Mausteet: ${esc(x.spice)}</small>`:''}
+<div class="ac"><button class="pri" data-a="cdone" ${i}>Valmis, tallenna päiväkirjaan</button><button data-a="cplus" ${i}>+10 min</button>${x.rid?`<button data-a="open" data-id="${esc(x.rid)}">Resepti</button>`:''}<button data-a="tdel" ${i}>Peru</button></div></div>`}
+function kView(){const L=[...S.t].sort((a,b)=>b.off-a.off),E=eatMin();
+return `<h1>Laita ruokaa</h1><button class="pri go" data-a="nfnew">+ Aloita uusi kokkaus</button>`+(S.tm.length?`<h2>Käynnissä</h2>${S.tm.map(cookCard).join('')}<p class="em">Ajastin laskee kellonajasta, joten näytön ei tarvitse olla päällä. Ääni soi vain kun sovellus on auki, joten pitkissä grillauksissa laita lisäksi puhelimen oma hälytys valmistumisajalle.</p>`:'')+
+`<h2>Aikajana ateriaa varten</h2><div class="ctl"><label>Syöntiaika<input type="time" data-g="eat" value="${esc(S.eat)}"></label><label>Annoksia<input type="number" min="1" inputmode="numeric" data-g="p" value="${esc(S.p)}"></label></div><div class="chips">${PRE.map((p,i)=>`<button data-a="pre" data-n="${i}">+ ${esc(p.n)}</button>`).join('')}<button data-a="own">+ Oma vaihe</button></div><div class="tl">${L.length?L.map(t=>tk(t,E)).join(''):'<p class="em">Lisää ruoka yltä. Vaiheet järjestyvät syöntiajan mukaan, ja kaikkia aikoja voi muuttaa.</p>'}</div>${S.t.length?'<button class="ghost" data-a="clr">Tyhjennä suunnitelma</button>':''}`}
+const jView=()=>'<h1>Päiväkirja</h1><button class="pri go" data-a="jnew">+ Lisää aiempi kokkaus</button><div style="height:14px"></div>'+(S.j.length?[...S.j].sort((a,b)=>b.d-a.d).map(e=>`<div class="rc" data-a="jopen" data-id="${e.id}"><div class="th">${e.ph&&e.ph[0]?`<img src="${esc(e.ph[0])}" alt="">`:'🍖'}</div><div><b>${esc(e.t)}</b><small>${new Date(e.d).toLocaleDateString('fi-FI')}, ${esc(e.tool||'')}</small><span class="stars">${stars(e.rt)}</span></div></div>`).join(''):'<p class="em">Täällä näkyvät kokatut ruoat. Paina kokkauksessa Valmis, niin ruoka tallentuu tänne arvosteltavaksi.</p>');
+function mView(){return `<h1>Apuja</h1>${themeUI()}<h2>Lihojen lämpötilat</h2><table>${MEAT.map(r=>`<tr><td>${r[0]}<small>${r[2]}</small></td><td>${r[1]}</td></tr>`).join('')}</table><p class="em">Ohjearvoja. Tarkista aina pakkauksen ohje ja käytä lihalämpömittaria.</p><h2>Reseptien jakaminen</h2><p class="em">Jaa resepti sen omalta sivulta. Vastaanottaja kopioi WhatsApp-viestin ja valitsee Reseptit-näkymästä Tuo resepti tekstistä. Jakaminen ei vaadi kirjautumista eikä verkkoyhteyttä.</p><h2>Varmuuskopio</h2><label>Kopioi koko reseptikirja talteen tai liitä toisen laitteen varmuuskopio tähän ja paina Lataa.<textarea id="bk" rows="6">${esc(JSON.stringify(S))}</textarea></label><div class="ac"><button data-a="cpbk">Kopioi varmuuskopio</button><button class="pri" data-a="imp">Lataa tekstistä</button></div><p class="em">Ruokakirja tallentaa tiedot tähän puhelimeen. Varmuuskopio kannattaa tallentaa esimerkiksi Google Driveen. Yksittäiset reseptit voi jakaa WhatsAppissa ilman pilvipalvelua.</p></div>`}
+function shoppingView(){const chosen=S.r.filter(r=>shopSelected.has(r.id));const raw=[];chosen.forEach(r=>(r.parts||[]).forEach(p=>(p.ings||[]).forEach(g=>{if(g.n)raw.push({n:g.n.trim(),a:g.a||'',u:g.u||'',r:r.t})})));const grouped=new Map();raw.forEach(x=>{const k=x.n.toLocaleLowerCase('fi')+'|'+x.u;const z=grouped.get(k);if(!z)grouped.set(k,{...x,recipes:[x.r],numeric:/^\d+(?:[.,]\d+)?$/.test(String(x.a).trim())});else{z.recipes.push(x.r);if(z.numeric&&/^\d+(?:[.,]\d+)?$/.test(String(x.a).trim()))z.a=String(Math.round((Number(String(z.a).replace(',','.'))+Number(String(x.a).replace(',','.')))*100)/100).replace('.',',');else{z.numeric=false;z.a=[z.a,x.a].filter(Boolean).join(' + ')}}});const items=[...grouped.values()];return `<h1>Ostoslista</h1><p class="em">Valitse reseptit, niin ainekset kootaan yhteen. Määrät näytetään resepteittäin, eikä eri yksiköitä yhdistetä arvaamalla.</p><div class="chips"><button data-a="shopall">Valitse kaikki</button><button data-a="shopnone">Tyhjennä valinta</button></div>${S.r.map(r=>`<label style="display:flex;gap:10px;align-items:center;background:var(--sf);padding:10px;border-radius:12px;margin:6px 0"><input style="width:auto" type="checkbox" data-a="shopcheck" data-id="${r.id}" ${shopSelected.has(r.id)?'checked':''}>${esc(r.t)}</label>`).join('')}<h2>Ainekset (${items.length})</h2>${items.length?`<div class="cc">${items.map(x=>`<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" style="width:auto">${esc(x.n)} <b>${esc([x.a,x.u].filter(Boolean).join(' '))}</b><small class="mu">${esc((x.recipes||[x.r]).filter((v,i,a)=>a.indexOf(v)===i).join(', '))}</small></label>`).join('')}</div><button class="pri go" data-a="shopcopy">Kopioi ostoslista</button>`:'<p class="em">Valitse ensin reseptejä.</p>'}`}
+function render(){$('#v').innerHTML={r:rView,k:kView,j:jView,m:mView,s:shoppingView}[V]();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===V))}
+function nform(){const f=NF,n='data-n="f" data-f=';
+return `<div class="sp"><div class="bar"><button data-a="close">‹ Peruuta</button></div><h1>Mitä laitetaan?</h1>
+<label>Mitä?<input data-ac="rec" autocomplete="off" ${n}"t" placeholder="esim. nyhtöpossu" value="${esc(f.t)}"><datalist id="rl">${S.r.map(r=>`<option value="${esc(r.t)}">`).join('')}</datalist></label>
+<label>Missä?</label><div class="chips">${TOOLS.map(o=>`<button class="${o===f.tool?'pri':''}" data-a="nftool" data-o="${o}">${TI[o]} ${o}</button>`).join('')}</div>
+<div class="gr"><label>Lämpö<input ${n}"temp" placeholder="120 °C" value="${esc(f.temp)}"></label><label>Sisälämpö<input ${n}"core" placeholder="93 °C" value="${esc(f.core)}"></label></div>
+<label>Mausteet ja marinadi<textarea rows="3" ${n}"spice">${esc(f.spice)}</textarea></label>
+<div class="gr"><label>Kesto, tuntia<input type="number" inputmode="numeric" ${n}"h" value="${esc(f.h)}"></label><label>ja minuuttia<input type="number" inputmode="numeric" ${n}"m" value="${esc(f.m)}"></label></div><small class="mu">Jätä kesto nollaksi, niin kello juoksee ylöspäin ja seuraa kulunutta aikaa.</small>
+<label>Muistiinpanot<textarea rows="2" ${n}"note">${esc(f.note)}</textarea></label>
+<div class="ac"><button class="pri" data-a="nfgo">Aloita nyt</button><button data-a="nfplan">Lisää aikajanalle</button></div></div>`}
+function jform(){const e=jcur();if(!e)return'';const n='data-n="j" data-f=';
+return `<div class="sp"><div class="bar"><button data-a="close">‹ Valmis</button></div><input class="ti" ${n}"t" value="${esc(e.t)}">
+<small class="mu">${new Date(e.d).toLocaleDateString('fi-FI')}, ${esc(e.tool||'')}${e.temp?', '+esc(e.temp):''}${e.core?', sisälämpö '+esc(e.core):''}${e.min?', kesti '+dh(e.min*60):''}</small>
+<div class="ph">${(e.ph||[]).map((p,i)=>`<img src="${esc(p)}" data-a="delph" data-i="${i}" alt="Ruoan kuva">`).join('')}<button class="add" data-a="addph">📷 Lisää kuva</button></div>
+<div class="big">${[1,2,3,4,5].map(k=>`<button class="${k<=(e.rt||0)?'on':''}" data-a="star" data-n="${k}" aria-label="${k} tähteä">★</button>`).join('')}</div>
+<label>Mausteet<textarea rows="2" ${n}"spice">${esc(e.spice||'')}</textarea></label>
+<label>Arvostelu ja muistiinpanot: mikä onnistui, mitä muutetaan ensi kerralla?<textarea rows="5" ${n}"n">${esc(e.n)}</textarea></label>
+<button class="del" data-a="delj" data-id="${e.id}">Poista päiväkirjasta</button></div>`}
+function sheet(){const s=$('#sh');if(AQ){s.className='open';s.innerHTML=aform();return}if(XT){s.className='open';s.innerHTML=xform();return}if(NF){s.className='open';s.innerHTML=nform();return}if(JE){s.className='open';s.innerHTML=jform();return}rsheet(s)}
+Object.assign(A,{
+close:()=>{O=NF=JE=PT=null;sheet();render()},
+nfnew:()=>{NF={t:'',tool:'Kamado',temp:'',core:'',spice:'',h:1,m:0,note:''};sheet()},
+nftool:d=>{NF.tool=d.o;sheet()},
+cookr:()=>{const r=cur();NF={t:r.t,rid:r.id,tool:'Levy',temp:'',core:'',spice:'',h:1,m:0,note:''};O=null;V='k';sheet();render()},
+nfgo:()=>{const f=NF,m=(+f.h||0)*60+(+f.m||0);if(!f.t)return toast('Kirjoita ensin, mitä laitat');try{ac=ac||new AudioContext();ac.resume()}catch(e){}const n=Date.now();S.tm.push({id:uid(),name:f.t,tool:f.tool,temp:f.temp,core:f.core,spice:f.spice,note:f.note,rid:f.rid,start:n,end:m?n+m*60000:0});save();NF=null;sheet();render();tick()},
+nfplan:()=>{const f=NF,m=(+f.h||0)*60+(+f.m||0);if(!f.t)return toast('Kirjoita ensin, mitä laitat');S.t.push(T(f.t,m+10,m,f.tool,f.temp,f.core,f.note,f.rid,f.spice));save();NF=null;sheet();render()},
+tmr:d=>{const t=S.t.find(x=>x.id===d.id);try{ac=ac||new AudioContext();ac.resume()}catch(e){}const n=Date.now();S.tm.push({id:uid(),name:t.name,tool:t.tool,temp:t.temp,core:t.core,spice:t.spice,note:t.note,rid:t.rid,start:n,end:n+t.dur*60000});save();render();tick();toast('Kokkaus käynnissä')},
+cplus:d=>{const x=S.tm.find(y=>y.id===d.id);x.end+=600000;x.fin=0;save();render();tick()},
+cdone:d=>{const x=S.tm.find(y=>y.id===d.id);if(!x)return;const n=Date.now(),e={id:uid(),t:x.name,tool:x.tool,temp:x.temp,core:x.core,spice:x.spice,rid:x.rid,d:n,min:Math.round((n-(x.start||n))/60000),est:x.end?Math.round((x.end-(x.start||n))/60000):0,rt:0,n:x.note||'',ph:[]};S.j.unshift(e);S.tm=S.tm.filter(y=>y!==x);save();tick();JE=e.id;sheet();render()},
+jopen:d=>{JE=d.id;sheet()},
+delj:d=>{if(ask('j'+d.id)){S.j=S.j.filter(x=>x.id!==d.id);save();A.close()}},
+addph:()=>{PT=O?cur():jcur();$('#ph').click()},
+delph:d=>{const r=O?cur():jcur();if(ask('p'+d.i)){r.ph.splice(+d.i,1);save();sheet()}},
+star:d=>{const r=O?cur():jcur();r.rt=r.rt===+d.n?0:+d.n;save();sheet()},
+delr:d=>{if(ask('r'+d.id)){const r=S.r.find(x=>x.id===d.id);S.rm.push(r.t);S.r=S.r.filter(x=>x.id!==d.id);save();A.close()}}
+});
+document.addEventListener('change',e=>{const el=e.target,d=el.dataset;if(d.n==='f'&&NF)NF[d.f]=d.f==='h'||d.f==='m'?Math.max(0,+el.value||0):el.value;if(d.n==='j'){const j=jcur();if(j){j[d.f]=d.f==='d'?(new Date(el.value+'T12:00').getTime()||j.d):el.value;save()}}});
+const UL=['g','kg','dl','l','ml','rkl','tl','kpl','prk','pkt','pss','ripaus','nokare','kynsi','sopivasti'];
+const ING='Jauheliha,Naudan jauheliha,Possun jauheliha,Kanan rintafilee,Kanan sisäfilee,Kanan paistileike,Broilerin koipireisi,Porsaan lapa,Kassleri,Pekoni,Makkara,Naudan ulkopaisti,Naudan sisäpaisti,Possun sisäfilee,Lohi,Kirjolohi,Katkarapu,Suola,Pippuri,Mustapippuri,Valkopippuri,Paprikajauhe,Savupaprika,Valkosipulijauhe,Sipulijauhe,Chilijauhe,Garam masala,Kumina,Kurkuma,Curry,Kaneli,Muskotti,Chili,Chilihiutaleet,Timjami,Rosmariini,Oregano,Basilika,Persilja,Tilli,Ruohosipuli,Korianteri,Laakerinlehti,Bolognese-mauste,Grillimauste,Sipuli,Punasipuli,Kevätsipuli,Salottisipuli,Valkosipuli,Inkivääri,Tomaatti,Kirsikkatomaatti,Tomaattimurska,Tomaattipyree,Kurkku,Paprika,Porkkana,Peruna,Bataatti,Kukkakaali,Parsakaali,Kesäkurpitsa,Munakoiso,Herkkusieni,Pinaatti,Salaatti,Maissi,Sitruuna,Lime,Omena,Banaani,Kerma,Ruokakerma,Kuohukerma,Maito,Voi,Kananmuna,Jogurtti,Turkkilainen jogurtti,Kermaviili,Creme fraiche,Tuorejuusto,Juustoraaste,Mozzarella,Parmesaani,Feta,Cheddar,Majoneesi,Ketsuppi,Sinappi,Dijon-sinappi,Soija,Hoisin,Sriracha,Sweet chili -kastike,Worcestershire,BBQ-kastike,Hunaja,Sokeri,Ruskea sokeri,Etikka,Valkoviinietikka,Omenaviinietikka,Oliiviöljy,Rypsiöljy,Sitruunaöljy,Vehnäjauho,Jauhot,Maizena,Leivinjauhe,Hiiva,Spagetti,Pasta,Lasagnelevy,Riisi,Basmatiriisi,Kuskus,Kookosmaito,Liemikuutio,Lihaliemi,Kasvisliemi,Punaviini,Valkoviini,Olut,Cashewpähkinä,Mantelit,Seesaminsiemen,Pekaanipähkinä,Leipä,Tortilla,Pita'.split(',');
+const mig=r=>{if(r.parts)return r;const ings=(r.i||'').split('\n').filter(Boolean).map(l=>{const m=l.match(/^([\d½¼¾][\d,.\-–½¼¾\/ ]*?)\s*(g|kg|dl|l|ml|cl|rkl|tl|kpl|prk|pkt|pss)?\s+(.+)$/);if(!m)return{n:l,a:'',u:''};const n=m[3];return{n:n[0].toUpperCase()+n.slice(1),a:m[1].trim(),u:m[2]||''}});r.parts=[{id:uid(),name:'',where:'',min:0,ings,text:r.s||''}];r.tot=r.tot||0;r.n=r.n||'';delete r.i;delete r.s;return r};
+function scaleAmount(a,m){if(!a)return '';const z=String(a).trim().match(/^(\d+(?:[.,]\d+)?|\d+\/\d+)$/);if(!z)return a;let n=z[1].includes('/')?(Number(z[1].split('/')[0])/Number(z[1].split('/')[1])):Number(z[1].replace(',','.'));const v=n*m;return String(Math.round(v*100)/100).replace('.',',')}
+function scalePreview(r,target){const mult=(Number(target)||Number(r.p)||1)/(Number(r.p)||1);return `<div class="cc"><b>Ainesmäärät · ${esc(target||r.p||1)} annosta</b>${(r.parts||[]).flatMap(p=>(p.ings||[]).filter(g=>g.n).map(g=>`<div style="padding:4px 0;border-bottom:1px solid var(--ln)">${esc(g.n)} <b>${esc(scaleAmount(g.a,mult))} ${esc(g.u||'')}</b></div>`)).join('')}</div>`}
+function rsheet(s){const r=cur();if(!r){s.className='';s.innerHTML='';return}
+const names=[...new Set([...ING,...(S.ing||[]),...S.r.flatMap(x=>x.parts.flatMap(p=>p.ings.map(i=>i.n)))])].filter(Boolean),e=S.j.filter(x=>x.rid===r.id).sort((a,b)=>b.d-a.d),f='data-k="rf" data-f=';
+const part=(p,pi)=>{const a=`data-pi="${pi}"`;return `<div class="pt"><div class="gr"><label>Osa<input data-k="pp" ${a} data-f="name" placeholder="esim. Kastike" value="${esc(p.name)}"></label><label>Missä<select data-k="pp" ${a} data-f="where"><option value=""></option>${TOOLS.map(o=>`<option${o===p.where?' selected':''}>${o}</option>`).join('')}</select></label><label>Aika (min)<input type="number" inputmode="numeric" data-k="pp" ${a} data-f="min" value="${esc(p.min||'')}"></label><label>Lämpö<input data-k="pp" ${a} data-f="temp" placeholder="120 °C" value="${esc(p.temp)}"></label><label>Sisälämpö<input data-k="pp" ${a} data-f="core" placeholder="70 °C" value="${esc(p.core)}"></label></div>
+${p.ings.map((g,ii)=>{const b=`data-k="ig" ${a} data-ii="${ii}"`;return `<div class="ig"><input data-ac="ing" autocomplete="off" placeholder="Raaka-aine" ${b} data-f="n" value="${esc(g.n)}"><input inputmode="decimal" placeholder="Määrä" ${b} data-f="a" value="${esc(g.a)}"><select ${b} data-f="u"><option value="">yks.</option>${(g.u&&!UL.includes(g.u)?[...UL,g.u]:UL).map(u=>`<option${u===g.u?' selected':''}>${u}</option>`).join('')}</select><button data-a="deli" ${a} data-ii="${ii}" aria-label="Poista rivi">×</button></div>`}).join('')}
+<button data-a="addi" ${a}>+ Raaka-aine</button><label>Ohje<textarea rows="5" data-k="pp" ${a} data-f="text">${esc(p.text)}</textarea></label><button class="ghost" data-a="delp" ${a}>Poista osa</button></div>`};
+s.className='open';
+s.innerHTML=`<div class="sp"><div class="bar"><button data-a="close">‹ Takaisin</button><button class="pri" data-a="cookr">Kokkaa tämä</button></div>
+<input class="ti" ${f}"t" value="${esc(r.t)}"><div>${stars(r.rt)}</div>
+<div class="ph">${(r.ph||[]).map((p,i)=>`<img src="${esc(p)}" data-a="delph" data-i="${i}" alt="Ruoan kuva">`).join('')}<button class="add" data-a="addph">📷 Lisää kuva</button></div>
+<div class="gr"><label>Arvioitu valmistusaika koko ruoalle (min)<input type="number" inputmode="numeric" ${f}"tot" value="${esc(r.tot||'')}"></label><label>Arvosana (0–5)<input type="number" step="0.05" min="0" max="5" inputmode="decimal" ${f}"rt" value="${esc(r.rt||'')}"></label><label>Annoksia<input type="number" inputmode="numeric" ${f}"p" value="${esc(r.p||'')}"></label><label>Laske ainekset tähän annosmäärään<input type="number" min="1" inputmode="numeric" data-scale value="${esc(r.p||4)}"></label><div id="scale-preview" style="grid-column:1/3">${scalePreview(r,r.p||4)}</div><label>Lähde<input ${f}"src" value="${esc(r.src)}"></label><label>Linkki<input type="url" ${f}"link" value="${esc(r.link||'')}"></label><label>Kategoria<select ${f}"cat"><option value="">Ei luokiteltu</option>${['Grilli & Kamado','Weber','Uuni','Pääruoka','Lisuke','Kastike','Leivonta','Jälkiruoka','Arki'].map(c=>`<option${r.cat===c?' selected':''}>${c}</option>`).join('')}</select></label><label>Suosikki<select ${f}"fav"><option value="0"${!r.fav?' selected':''}>Ei</option><option value="1"${r.fav?' selected':''}>Kyllä ★</option></select></label></div>
+${e.length?`<small class="mu">Kokattu ${e.length} kertaa, viimeksi ${new Date(e[0].d).toLocaleDateString('fi-FI')}${(()=>{const m=e.filter(x=>x.min);return m.length?', toteutunut aika keskimäärin '+dh(m.reduce((a,x)=>a+x.min,0)/m.length*60):''})()}</small>`:''}
+<datalist id="il">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><datalist id="ul">${UL.map(u=>`<option value="${u}">`).join('')}</datalist>
+${r.parts.map(part).join('')}<button class="go" data-a="addp">+ Lisää osa (kastike, lisuke...)</button>
+<label>Muistiinpanot<textarea rows="4" ${f}"n">${esc(r.n)}</textarea></label>
+<div class="ac"><button class="pri" data-a="sharer">Jaa resepti</button><button data-a="copyr">Kopioi resepti</button></div><button class="go" data-a="cookp">Lisää osat aikajanalle</button><button class="del" data-a="delr" data-id="${r.id}">Poista resepti</button></div>`}
+function jform(){const e=jcur();if(!e)return'';const n='data-n="j" data-f=',t=new Date(e.d),v=t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());
+return `<div class="sp"><div class="bar"><button data-a="close">‹ Valmis</button><button data-a="delj" data-id="${e.id}">Poista</button></div><input class="ti" data-ac="rec" autocomplete="off" placeholder="Mitä tehtiin?" ${n}"t" value="${esc(e.t)}"><datalist id="rl">${S.r.map(r=>`<option value="${esc(r.t)}">`).join('')}</datalist><div>${stars(e.rt)}</div>
+<div class="gr"><label>Päivämäärä<input type="date" ${n}"d" value="${v}"></label><label>Arvosana (0–5)<input type="number" step="0.05" min="0" max="5" inputmode="decimal" ${n}"rt" value="${esc(e.rt||'')}"></label></div>
+<small class="mu">${e.est?'Arvio '+dh(e.est*60)+', ':''}${esc(e.tool||'')}${e.temp?', '+esc(e.temp):''}${e.core?', sisälämpö '+esc(e.core):''}${e.min?', kesti '+dh(e.min*60):''}</small>
+<div class="ph">${(e.ph||[]).map((p,i)=>`<img src="${esc(p)}" data-a="delph" data-i="${i}" alt="Ruoan kuva">`).join('')}<button class="add" data-a="addph">📷 Lisää kuva</button></div>
+<label>Mausteet<textarea rows="2" ${n}"spice">${esc(e.spice||'')}</textarea></label>
+<label>Arvostelu ja muistiinpanot: mikä onnistui, mitä muutetaan ensi kerralla?<textarea rows="5" ${n}"n">${esc(e.n)}</textarea></label></div>`}
+Object.assign(A,{
+new:()=>{const r={id:uid(),t:'Uusi resepti',src:'',p:4,tot:0,n:'',rt:0,ph:[],parts:[{id:uid(),name:'',where:'',min:0,ings:[],text:''}],ts:Date.now()};S.r.push(r);save();O=r.id;sheet()},
+addp:()=>{cur().parts.push({id:uid(),name:'',where:'',min:0,ings:[],text:''});save();sheet()},
+delp:d=>{const r=cur();if(r.parts.length<2)return toast('Reseptissä pitää olla vähintään yksi osa');if(ask('pt'+d.pi)){r.parts.splice(+d.pi,1);save();sheet()}},
+addi:d=>{const p=cur().parts[+d.pi];p.ings.push({n:'',a:'',u:''});save();sheet();setTimeout(()=>{const x=document.querySelector(`[data-pi="${d.pi}"][data-ii="${p.ings.length-1}"][data-f="n"]`);if(x)x.focus()},60)},
+deli:d=>{cur().parts[+d.pi].ings.splice(+d.ii,1);save();sheet()},
+cookr:()=>{const r=cur(),m=r.tot||60;const q=r.parts[0]||{};NF={t:r.t,rid:r.id,tool:TOOLS.includes(q.where)?q.where:'Levy',temp:q.temp||'',core:q.core||'',spice:'',h:Math.floor(m/60),m:m%60,note:''};O=null;V='k';sheet();render()},
+cookp:()=>{const r=cur();r.parts.forEach(p=>S.t.push(T(r.t+(p.name?': '+p.name:''),p.min||30,p.min||30,TOOLS.includes(p.where)?p.where:'Levy',p.temp||'',p.core||'',p.text.slice(0,300),r.id,p.ings.map(i=>i.n).filter(Boolean).join(', '))));save();O=null;sheet();V='k';render();toast('Osat lisätty aikajanalle, kaikki valmistuvat syöntiaikaan')},
+jnew:()=>{const e={id:uid(),t:'',tool:'',d:Date.now(),rt:0,n:'',ph:[]};S.j.push(e);save();JE=e.id;sheet()}
+});
+document.addEventListener('input',e=>{if(e.target.dataset.scale!==undefined){const r=cur(),box=document.getElementById('scale-preview');if(r&&box)box.innerHTML=scalePreview(r,e.target.value)}});
+document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
+if(d.n==='j'){const j=jcur();if(j){if(d.f==='t'){const r=S.r.find(x=>x.t===el.value);if(r)j.rid=r.id}if(d.f==='rt')j.rt=Math.min(5,Math.max(0,parseFloat(el.value)||0));save();if(d.f==='rt'||d.f==='d')sheet()}return}
+const r=O&&cur();if(!r||!d.k)return;
+if(d.k==='rf'){r[d.f]=d.f==='rt'?Math.min(5,Math.max(0,parseFloat(el.value)||0)):d.f==='p'||d.f==='tot'?+el.value||0:d.f==='fav'?el.value==='1':el.value;save();if(['rt','p','cat','fav'].includes(d.f))sheet()}
+const p=r.parts[d.pi];if(d.k==='pp'&&p){p[d.f]=d.f==='min'?+el.value||0:el.value;save()}
+if(d.k==='ig'&&p){p.ings[d.ii][d.f]=el.value;if(d.f==='n'){const v=el.value.trim();S.ing=S.ing||[];if(v&&!ING.includes(v)&&!S.ing.includes(v)){S.ing.push(v);const l=$('#il');if(l)l.insertAdjacentHTML('beforeend',`<option value="${esc(v)}">`);toast('Tallennettu raaka-ainelistaan')}}save()}});
+function rtxt(r){
+  const L=['RUOKAKIRJA-RESEPTI/1','Nimi: '+(r.t||'Nimetön resepti')];
+  if(r.p)L.push('Annoksia: '+r.p);
+  if(r.tot)L.push('Valmistusaika: '+r.tot+' min');
+  if(r.rt)L.push('Arvosana: '+fr(r.rt)+'/5');
+  if(r.src)L.push('Lähde: '+r.src);
+  if(r.link)L.push('Linkki: '+r.link);
+  (r.parts||[]).forEach((p,i)=>{
+    L.push('','--- OSA: '+(p.name||('Osa '+(i+1)))+' ---');
+    if(p.where)L.push('Laite: '+p.where);
+    if(p.temp)L.push('Lämpötila: '+p.temp);
+    if(p.core)L.push('Sisälämpö: '+p.core);
+    if(p.min)L.push('Aika: '+p.min+' min');
+    L.push('AINEKSET');
+    (p.ings||[]).forEach(g=>{if(g.n)L.push('- '+g.n+' | '+(g.a||'')+' | '+(g.u||''))});
+    L.push('OHJE');
+    if((p.text||'').trim())L.push(p.text.trim());
+  });
+  if((r.n||'').trim())L.push('','--- MUISTIINPANOT ---',r.n.trim());
+  L.push('','--- RUOKAKIRJAN RESEPTI / LOPPU ---');
+  return L.join('\n');
+}
+function parse(tx){
+  const raw=String(tx||'').replace(/\r/g,'');
+  if(!raw.trim())return null;
+  if(!raw.includes('RUOKAKIRJA-RESEPTI/1'))return parseLegacyRecipe(raw);
+  const L=raw.split('\n').map(x=>x.trim());
+  const at=L.findIndex(x=>x.includes('RUOKAKIRJA-RESEPTI/1'));
+  const r={id:uid(),t:'Tuotu resepti',src:'',p:0,tot:0,rt:0,n:'',ph:[],parts:[],ts:Date.now()};
+  let part=null,section='',notes=[];
+  const val=(line,key)=>line.slice(key.length+1).trim();
+  for(let i=at+1;i<L.length;i++){
+    const line=L[i]; if(!line) {if(section==='ohje'&&part&&part.text)part._blank=true; else if(section==='notes')notes.push(''); continue;}
+    if(line.startsWith('--- OSA:')){const name=line.replace(/^--- OSA:\s*/,'').replace(/\s*---$/,'').trim();part={id:uid(),name,where:'',temp:'',core:'',min:0,ings:[],text:''};r.parts.push(part);section='';continue;}
+    if(line==='--- MUISTIINPANOT ---'){section='notes';continue;}
+    if(line.startsWith('--- RUOKAKIRJAN RESEPTI'))break;
+    if(section==='notes'){notes.push(line);continue;}
+    if(line==='AINEKSET'){section='ingredients';continue;}
+    if(line==='OHJE'){section='ohje';continue;}
+    if(!part){
+      if(line.startsWith('Nimi:'))r.t=val(line,'Nimi');
+      else if(line.startsWith('Annoksia:'))r.p=parseInt(val(line,'Annoksia'),10)||0;
+      else if(line.startsWith('Valmistusaika:'))r.tot=parseInt(val(line,'Valmistusaika'),10)||0;
+      else if(line.startsWith('Arvosana:'))r.rt=Math.min(5,Math.max(0,parseFloat(val(line,'Arvosana').replace(',','.'))||0));
+      else if(line.startsWith('Lähde:'))r.src=val(line,'Lähde');
+      else if(line.startsWith('Linkki:'))r.link=val(line,'Linkki');
+      continue;
+    }
+    if(line.startsWith('Laite:'))part.where=val(line,'Laite');
+    else if(line.startsWith('Lämpötila:'))part.temp=val(line,'Lämpötila');
+    else if(line.startsWith('Sisälämpö:'))part.core=val(line,'Sisälämpö');
+    else if(line.startsWith('Aika:'))part.min=parseInt(val(line,'Aika'),10)||0;
+    else if(section==='ingredients'&&line.startsWith('- ')){
+      const bits=line.slice(2).split('|').map(x=>x.trim());
+      part.ings.push({n:bits[0]||'',a:bits[1]||'',u:bits[2]||''});
+    } else if(section==='ohje'){part.text+=(part.text?(part._blank?'\n\n':'\n'):'')+line;part._blank=false;}
+  }
+  r.n=notes.join('\n').trim();
+  if(!r.t.trim())r.t='Tuotu resepti';
+  if(!r.parts.length)r.parts.push({id:uid(),name:'',where:'',temp:'',core:'',min:0,ings:[],text:''});
+  return r;
+}
+function parseLegacyRecipe(tx){
+  const L=tx.replace(/\r/g,'').split('\n').map(l=>l.trim().replace(/^[*•]\s+/,'- ').replace(/\*+/g,''));let i=L.findIndex(l=>l);if(i<0)return null;
+  const r={id:uid(),t:L[i].replace(/^[^\p{L}\p{N}]+/u,'').replace(/[*_]/g,'').trim()||'Tuotu resepti',src:'',p:0,tot:0,rt:0,n:'',ph:[],parts:[],ts:Date.now()};let p=null,nt=false;const nn=[],np=n=>{p={id:uid(),name:n||'',where:'',min:0,ings:[],text:''};r.parts.push(p)};
+  for(i++;i<L.length;i++){const l=L[i];let m;if(nt){nn.push(l);continue}if(/^muistiinpanot:/i.test(l)){nt=true;nn.push(l.replace(/^muistiinpanot:\s*/i,''));continue}
+    if(l[0]==='#'){m=l.match(/^#+\s*(.*?)\s*(?:\((.*)\))?$/);np(m[1]);(m[2]||'').split(',').forEach(x=>{x=x.trim();const t=TOOLS.find(o=>o.toLowerCase()===x.toLowerCase()),h=x.match(/(\d+)\s*h/i),k=x.match(/(\d+)\s*min/i);if(/sisälämpö/i.test(x))p.core=x.replace(/sisälämpö\s*/i,'').trim();else if(t)p.where=t;else if(/°|\bC\b/.test(x))p.temp=x;else if(h||k)p.min=(h?+h[1]*60:0)+(k?+k[1]:0)});continue}
+    if(/^(ohje|valmistus|raaka-aineet|ainekset):?$/i.test(l))continue;if(l[0]==='-'){if(!p)np('');const s=l.replace(/^-\s*/,'');const U='g|kg|dl|l|ml|cl|rkl|tl|kpl|prk|pkt|pss|ripaus|nokare|kynsi';m=s.match(new RegExp('^(.+?)\\s+(\\d[\\d,.\\-–/]*)\\s*('+U+')?$','i'));if(m)p.ings.push({n:m[1],a:m[2],u:m[3]||''});else if(m=s.match(/^(.+?)\s+(ripaus|sopivasti|nokare|kynsi)$/i))p.ings.push({n:m[1],a:'',u:m[2]});else p.ings.push({n:s,a:'',u:''});continue}
+    if(!p){let h=0;if(m=l.match(/arvosana\s*([\d,.]+)/i)){r.rt=parseFloat(m[1].replace(',','.'))||0;h=1}if(m=l.match(/(\d+)\s*annos/i)){r.p=+m[1];h=1}if(m=l.match(/valmistusaika\s*n?\.?\s*(\d+)/i)){r.tot=+m[1];h=1}if(/^lähde:/i.test(l)){r.src=l.slice(6).trim();h=1}if(/^https?:/i.test(l)){r.link=l;h=1}if(h||!l)continue;np('')}
+    p.text+=(p.text?'\n':'')+l;
+  }
+  r.parts.forEach(x=>x.text=x.text.trim());r.n=nn.join('\n').trim();if(!r.parts.length)np('');return r;
+}
+async function cp(t){try{await navigator.clipboard.writeText(t);return 1}catch(e){try{const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';document.body.appendChild(x);x.select();const ok=document.execCommand('copy');x.remove();return ok}catch(e2){return 0}}}
+const fb=t=>{XT={h:'Kopioi resepti',p:'Valitse teksti, kopioi ja liitä esimerkiksi WhatsAppiin.',v:t};sheet()};
+const xform=()=>`<div class="sp"><div class="bar"><button data-a="close">‹ Takaisin</button>${XT.imp?'<button class="pri" data-a="doimp">Tuo resepti</button>':`<a class="wa" href="https://wa.me/?text=${encodeURIComponent(XT.v)}" target="_blank" rel="noopener">Avaa WhatsApp</a>`}</div><h1>${esc(XT.h)}</h1><p class="em">${esc(XT.p)}</p><textarea id="xt" rows="16"${XT.imp?'':' readonly'}>${esc(XT.v)}</textarea></div>`;
+Object.assign(A,{
+close:()=>{if(XT&&O){XT=null;sheet();return}O=NF=JE=PT=XT=null;sheet();render()},
+copyr:async()=>{const t=rtxt(cur());(await cp(t))?toast('Resepti kopioitu leikepöydälle'):fb(t)},
+sharer:async()=>{const r=cur(),t=rtxt(r);try{if(!navigator.share)throw 0;await navigator.share({title:r.t,text:t})}catch(e){if(e&&e.name==='AbortError')return;(await cp(t))?toast('Jakaminen ei onnistunut, resepti kopioitu. Liitä se WhatsAppiin.'):fb(t)}},
+cpbk:async()=>{toast((await cp(JSON.stringify(S)))?'Varmuuskopio kopioitu':'Kopiointi ei onnistunut, kopioi teksti käsin')},
+imptxt:()=>{XT={imp:1,h:'Tuo resepti tekstistä',p:'Liitä tähän Ruokakirjasta jaettu resepti.',v:''};sheet()},
+doimp:()=>{const r=parse($('#xt').value);if(!r)return toast('Tekstistä ei löytynyt reseptiä');S.r.push(r);save();XT=null;O=r.id;sheet();toast('Resepti tuotu')}
+});
+try{navigator.storage.persist()}catch(e){}
+let AQ=null,sgEl;
+const PAL=[['Rosmariini','ECEBE6,FBFAF7,1E2226,666B70,2E6B5B,D9481F,D99A0B,DAD8D0','15181A,1F2427,ECEDEA,9AA1A5,6FBFA5,FF7A4D,F0B93A,2E3438'],['Hiili','F1ECE6,FFFBF6,25201C,6E655D,B83A1B,E2551F,D9920B,E3DAD0','17130F,231D18,F2EAE2,A29789,FF8A5B,FF6A3D,F2B84B,3A312A'],['Meri','E7EEF1,F8FBFC,18242B,60717A,1F6F8B,E0663B,D6A210,D0DEE4','0F1A20,17252D,E6EFF2,8FA6B0,5CB6D3,FF8A5C,F0C04A,26404B'],['Luumu','EEE9F0,FBF9FC,251E2B,6F6577,7A3E8E,D9482F,D49A12,DDD3E2','17121C,221A29,EFE9F3,A596AE,C58BDB,FF7D5C,F2BE4B,382C42']];
+function applyTheme(){S.th=S.th||{m:'auto',p:0};const dk=S.th.m==='dark'||(S.th.m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches),c=PAL[S.th.p||0][dk?2:1].split(','),R=document.documentElement;['bg','sf','ink','mu','ac','hot','st','ln'].forEach((k,i)=>R.style.setProperty('--'+k,'#'+c[i]));R.dataset.theme=dk?'dark':'light'}
+const themeUI=()=>`<h2>Ulkoasu</h2><div class="chips">${[['auto','Auto'],['light','Vaalea'],['dark','Tumma']].map(a=>`<button class="${S.th.m===a[0]?'pri':''}" data-a="thm" data-m="${a[0]}">${a[1]}</button>`).join('')}</div><div class="chips">${PAL.map((p,i)=>`<button class="${S.th.p===i?'pri':''}" data-a="pal" data-n="${i}">${p[0]}</button>`).join('')}</div>`;
+const cs=(x,n)=>{const st=x.start||n,el=Math.max(0,Math.round((n-st)/1000));if(!x.end)return{el,fin:0,pc:(el%3600)/3600,main:fmt(el),sub:'Kulunut aika, alkoi klo '+clk(st)};const tot=Math.round((x.end-st)/1000),rem=Math.round((x.end-n)/1000),fin=rem<=0;return{el,fin,pc:Math.min(1,el/(tot||1)),main:fin?'+'+fmt(-rem):fmt(rem),sub:(fin?'Arvio täynnä, kulunut ':'Jäljellä, kulunut ')+fmt(el)+', arvio valmis klo '+clk(x.end)}};
+const TK=[...Array(12)].map((_,i)=>`<line x1="50" y1="9" x2="50" y2="${i%3?12:15}" transform="rotate(${i*30} 50 50)"/>`).join('');
+function cookCard(x){const s=cs(x,Date.now()),i=`data-id="${x.id}"`;
+return `<div class="cc${s.fin?' fin':''}" id="cc-${x.id}"><div class="ch"><svg class="dl" viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"/><circle class="pgc" id="rg-${x.id}" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="${276.5*(1-s.pc)}" transform="rotate(-90 50 50)"/>${TK}<line class="hand" id="hd-${x.id}" x1="50" y1="50" x2="50" y2="18" transform="rotate(${s.pc*360} 50 50)"/><circle class="hub" cx="50" cy="50" r="3.5"/></svg><div class="dt"><b>${TI[x.tool]||'🔧'} ${esc(x.name)}</b><span class="dg" id="dg-${x.id}">${s.main}</span><small id="el-${x.id}">${s.sub}</small></div></div>
+<small>${x.temp?'Lämpö '+esc(x.temp)+'. ':''}${x.core?'Tavoite '+esc(x.core)+'. ':''}${x.spice?'Mausteet: '+esc(x.spice):''}</small>
+<div class="ac"><button class="pri" data-a="cdone" ${i}>Valmis, tallenna päiväkirjaan</button>${x.end?`<button data-a="cplus" ${i}>+10 min</button>`:''}${x.rid?`<button data-a="open" data-id="${esc(x.rid)}">Resepti</button>`:''}<button data-a="tdel" ${i}>Peru</button></div></div>`}
+function liveDial(now){S.tm.forEach(x=>{const s=cs(x,now),g=id=>document.getElementById(id+'-'+x.id),d=g('dg');if(!d)return;d.textContent=s.main;g('el').textContent=s.sub;g('rg').setAttribute('stroke-dashoffset',276.5*(1-s.pc));g('hd').setAttribute('transform','rotate('+s.pc*360+' 50 50)')})}
+function tick(){const now=Date.now();let ch=false;S.tm.forEach(x=>{if(x.end&&!x.fin&&x.end<=now){x.fin=1;ch=true;alarm()}});if(ch){save();if(V==='k')render()}
+$('#tb').innerHTML=S.tm.map(x=>`<button class="tc${x.fin?' fin':''}" data-a="tgo">${esc(x.name)}<b>${x.end&&!x.fin?fmt(Math.max(0,Math.round((x.end-now)/1000))):fmt(Math.round((now-(x.start||now))/1000))}</b></button>`).join('');if(V==='k')liveDial(now)}
+function ingNames(){return [...new Set([...ING,...(S.ing||[]),...S.r.flatMap(x=>x.parts.flatMap(p=>p.ings.map(i=>i.n)))])].filter(Boolean).sort((a,b)=>a.localeCompare(b,'fi'))}
+const rmsg=()=>document.querySelectorAll('.sg').forEach(x=>x.remove());
+function sug(el){rmsg();const q=el.value.trim().toLowerCase();if(!q)return;const src=el.dataset.ac==='ing'?ingNames():S.r.map(r=>r.t);const L=[...new Set(src)].filter(x=>x.toLowerCase().includes(q)&&x.toLowerCase()!==q).sort((a,b)=>(b.toLowerCase().startsWith(q)-a.toLowerCase().startsWith(q))||a.localeCompare(b,'fi')).slice(0,6);if(!L.length)return;const d=document.createElement('div');d.className='sg';d.innerHTML=L.map(x=>`<button type="button" data-a="pick" data-v="${esc(x)}">${esc(x)}</button>`).join('');(el.closest('.ig')||el.closest('label')||el).after(d);sgEl=el}
+document.addEventListener('input',e=>{if(e.target.dataset.ac)sug(e.target)});
+document.addEventListener('focusin',e=>{if(!e.target.dataset.ac)rmsg()});
+['mousedown','pointerdown'].forEach(t=>document.addEventListener(t,e=>{if(e.target.closest('.sg'))e.preventDefault()}));
+const aqtxt=q=>`Anna resepti suomeksi: ${q.t||'ruoka'}.\nValmistus: ${q.tool}. Annoksia: ${q.p||4}.${q.w?'\nToiveet: '+q.w:''}\n\nVastaa vain alla olevassa muodossa, ilman johdantoa ja selityksiä, koska vastaus tuodaan suoraan reseptisovellukseen:\n\n🍽️ Ruoan nimi\n4 annosta, valmistusaika n. 120 min\n\n# Osan nimi (Laite, 120 °C, sisälämpö 70 °C, 90 min)\n- Raaka-aine määrä yksikkö\n- Suola ripaus\nOhje lyhyesti vaiheittain.\n\n# Toinen osa (Levy, 20 min)\n- Raaka-aine määrä yksikkö\nOhje.\n\nMuistiinpanot: vinkit ja lepoaika\n\nSäännöt: Laite on yksi näistä: Kamado, Weber, Uuni, Levy, Airfryer, Mikro, Leivänpaahdin, Muu (Kamado on hiilikeraamigrilli, Weber hiilipalligrilli). Jokaiselle kypsennettävälle osalle laite, lämpötila ja aika minuutteina, lihoille myös sisälämpö. Yksiköt: g, kg, dl, l, ml, rkl, tl, kpl, prk, pkt, ripaus, sopivasti. Yksi raaka-aine per rivi. Älä käytä taulukoita.`;
+const aform=()=>{const q=AQ,n='data-n="q" data-f=';return `<div class="sp"><div class="bar"><button data-a="close">‹ Takaisin</button></div><h1>Kysy tekoälyltä</h1><p class="em">Täytä tiedot ja kopioi valmis kysymys. Liitä se Claudeen tai ChatGPT:hen, kopioi vastaus ja paina Tuo vastaus.</p>
+<label>Mitä ruokaa?<input ${n}"t" placeholder="esim. porsaan suolapaisti" value="${esc(q.t)}"></label>
+<label>Missä valmistetaan?</label><div class="chips">${TOOLS.map(o=>`<button class="${o===q.tool?'pri':''}" data-a="aqtool" data-o="${o}">${TI[o]} ${o}</button>`).join('')}</div>
+<div class="gr"><label>Annoksia<input type="number" inputmode="numeric" ${n}"p" value="${esc(q.p)}"></label></div>
+<label>Toiveet (valinnainen)<textarea rows="3" ${n}"w" placeholder="esim. ei kermaa, nopea">${esc(q.w)}</textarea></label>
+<div class="ac"><button class="pri" data-a="aqcp">Kopioi kysymys</button><button data-a="aqimp">Tuo vastaus</button></div></div>`};
+Object.assign(A,{
+close:()=>{if(XT&&(O||AQ)){XT=null;sheet();return}O=NF=JE=PT=XT=AQ=null;sheet();render()},
+imptxt:()=>{XT={imp:1,h:'Tuo resepti tekstistä',p:'Liitä tähän tekoälyn vastaus tai Ruokakirjasta jaettu resepti.',v:''};sheet()},
+pick:d=>{const el=sgEl;if(!el)return;el.value=d.v;rmsg();el.dispatchEvent(new Event('change',{bubbles:true}));const nx=el.closest('.ig')&&el.closest('.ig').querySelector('[data-f="a"]');if(nx)nx.focus()},
+tgo:()=>{V='k';render()},
+thm:d=>{S.th.m=d.m;save();applyTheme();render()},
+pal:d=>{S.th.p=+d.n;save();applyTheme();render()},
+aqnew:()=>{AQ={t:'',tool:'Kamado',p:4,w:''};sheet()},
+aqtool:d=>{AQ.tool=d.o;sheet()},
+aqcp:async()=>{if(!AQ.t)return toast('Kirjoita ensin, mitä ruokaa');const t=aqtxt(AQ);(await cp(t))?toast('Kysymys kopioitu. Liitä se tekoälyyn.'):fb(t)},
+aqimp:()=>{AQ=null;A.imptxt()}
+});
+document.addEventListener('change',e=>{const el=e.target,d=el.dataset;if(d.n==='q'&&AQ)AQ[d.f]=d.f==='p'?+el.value||0:el.value});
+
+// --- Ruokakirja: paikallinen offline-PWA, ostoslista ja luokittelu ---
+A.filtercat=d=>{recipeCatFilter=d.cat||'';recipeFavOnly=false;render()};A.filterfav=()=>{recipeFavOnly=!recipeFavOnly;recipeCatFilter='';render()};
+A.shopcheck=d=>{if(shopSelected.has(d.id))shopSelected.delete(d.id);else shopSelected.add(d.id);render()};A.shopall=()=>{shopSelected=new Set(S.r.map(r=>r.id));render()};A.shopnone=()=>{shopSelected.clear();render()};A.shopcopy=async()=>{const lines=[];S.r.filter(r=>shopSelected.has(r.id)).forEach(r=>(r.parts||[]).forEach(p=>(p.ings||[]).forEach(g=>{if(g.n)lines.push('- '+g.n+' '+[g.a,g.u].filter(Boolean).join(' ')+' ('+r.t+')')})));(await cp('Ostoslista\n'+lines.join('\n')))?toast('Ostoslista kopioitu'):toast('Kopiointi ei onnistunut')};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.th&&S.th.m==='auto')applyTheme()})}catch(e){}
+load();load3();S.r.forEach(r=>{if(typeof r.fav!=='boolean')r.fav=false;if(!r.cat)r.cat=''});applyTheme();nav();render();tick();setInterval(tick,1000);
+setInterval(()=>{if(V==='k'&&!O&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))render()},30000);
+</script>
+</body>
+</html>
