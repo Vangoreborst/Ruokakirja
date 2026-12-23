@@ -162,6 +162,15 @@ input[type=range]{accent-color:var(--ac);padding:8px 0}
 .recipe-instructions{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}.stepbox{padding:16px;background:var(--sf);border:1px solid var(--ln);border-radius:19px;margin:12px 0}.stepbox h2{margin-top:0}
 @media(max-width:360px){.quickpresets button{padding:5px;font-size:12px}.tempstat{padding:7px}.tempstat b{font-size:19px}}
 
+
+.bt-enable{width:100%;margin:12px 0 4px;color:var(--ac);border:1px dashed var(--ac);background:var(--accent-tint)}
+.bt-panel{padding:14px;margin:12px 0 16px;border:1px solid var(--ln);border-radius:16px;background:var(--bg)}
+.bt-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.bt-heading h2{margin:0;font-size:17px}.bt-model{color:var(--mu);font-size:12px;margin:3px 0 12px}
+.bt-status{display:flex;gap:8px;align-items:flex-start;color:var(--mu);font-size:12px;margin:8px 0 12px;line-height:1.5}.bt-status i{width:8px;height:8px;margin-top:5px;border-radius:50%;background:var(--mu);flex:none}.bt-status i.online{background:var(--ac);box-shadow:0 0 0 3px var(--accent-tint)}
+.bt-readings,.bt-settings,.bt-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bt-reading{padding:12px 9px;border-radius:12px;background:var(--sf);min-width:0}.bt-reading b{display:block;font-size:clamp(22px,6vw,32px);font-variant-numeric:tabular-nums;letter-spacing:-.05em;margin:4px 0}.bt-reading small{display:block;color:var(--mu);line-height:1.3}
+.bt-settings{margin-top:9px}.bt-panel select{width:100%;min-width:0}.bt-actions{margin-top:12px}.bt-actions button:only-child{grid-column:1/-1}.bt-panel button:disabled{opacity:.52}.bt-help{font-size:12px;color:var(--mu);margin-top:12px}.bt-help p{font-size:12px}.bt-panel label{font-size:12px}.bt-panel .quiet{white-space:nowrap}.bt-warning{font-size:11px;color:var(--mu);margin:8px 0 0}
+.tempchart{padding:12px 10px;background:var(--sf);border:1px solid var(--ln);border-radius:15px}.tempstats{margin-top:2px}.tempstat b{font-variant-numeric:tabular-nums}.tempstat .temp-range{font-size:10px;display:block;margin-top:4px}.chartlegend{gap:7px 12px}.chart-source{color:var(--mu);font-size:11px;margin:8px 0}.chart-table{overflow:auto;max-height:320px}.chart-table td,.chart-table th{font-size:12px;padding:7px 4px}.chart-table th{text-align:left}.reading-source{color:var(--mu);font-size:11px}
+
 </style>
 </head>
 <body>
@@ -526,7 +535,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset;if(d.n==='
 A.filtercat=d=>{recipeCatFilter=d.cat||'';recipeFavOnly=false;render()};A.filterfav=()=>{recipeFavOnly=!recipeFavOnly;recipeCatFilter='';render()};
 A.shopcheck=d=>{if(shopSelected.has(d.id))shopSelected.delete(d.id);else shopSelected.add(d.id);render()};A.shopall=()=>{shopSelected=new Set(S.r.map(r=>r.id));render()};A.shopnone=()=>{shopSelected.clear();render()};A.shopcopy=async()=>{const lines=[];S.r.filter(r=>shopSelected.has(r.id)).forEach(r=>(r.parts||[]).forEach(p=>(p.ings||[]).forEach(g=>{if(g.n)lines.push('- '+g.n+' '+[g.a,g.u].filter(Boolean).join(' ')+' ('+r.t+')')})));(await cp('Ostoslista\n'+lines.join('\n')))?toast('Ostoslista kopioitu'):toast('Kopiointi ei onnistunut')};
 // Ruokakirja 2.1 – offline-first shared state, cook timeline and backups
-const VERSION='2.2.0';
+const VERSION='2.3.0';
 let db=null, persistChain=Promise.resolve(), restoring=false, eventDraft=null, photoBusy=false;
 const DBNAME='ruokakirja_local_v2';
 function openBook(){
@@ -596,10 +605,10 @@ const duration=ms=>{const m=Math.max(0,Math.floor(ms/60000)),h=Math.floor(m/60);
 function makeEvent(title,at=Date.now(),photo=''){return {id:uid(),at,title,photo}}
 function eventsHtml(events,start,owner,editable=true){
  const sorted=[...(events||[])].sort((a,b)=>a.at-b.at);
- return `<div class="events">${sorted.map((e,i)=>{const prev=sorted[i-1];const date=new Date(e.at);return `<div class="event"><div class="eventclock"><strong>${clk(e.at)}</strong>${date.toLocaleDateString('fi-FI',{day:'numeric',month:'numeric'})}</div><div class="eventbody"><b>${esc(e.title)}</b><small>+${duration(e.at-start)} alusta${prev?' · '+duration(e.at-prev.at)+' edellisestä':''}</small>${readingTags(e)}${e.photo?`<img loading="lazy" src="${esc(e.photo)}" alt="Kokkausmerkinnän kuva">`:''}${editable?`<button class="quiet" data-a="editEvent" data-owner="${esc(owner)}" data-id="${esc(e.id)}">Muokkaa</button> <button class="quiet danger" data-a="delEvent" data-owner="${esc(owner)}" data-id="${esc(e.id)}">Poista</button>`:''}</div></div>`}).join('')||'<small class="mu">Ei vielä merkintöjä.</small>'}</div>`;
+ return `<div class="events">${sorted.map((e,i)=>{const prev=sorted[i-1];const date=new Date(e.at);return `<div class="event"><div class="eventclock"><strong>${clk(e.at)}</strong>${date.toLocaleDateString('fi-FI',{day:'numeric',month:'numeric'})}</div><div class="eventbody"><b>${esc(e.title)}</b><small>+${duration(e.at-start)} alusta${prev?' · '+duration(e.at-prev.at)+' edellisestä':''}</small>${readingTags(e)}${e.source==='bluetooth'?'<small class="reading-source">◆ Bluetooth</small>':''}${e.photo?`<img loading="lazy" src="${esc(e.photo)}" alt="Kokkausmerkinnän kuva">`:''}${editable?`<button class="quiet" data-a="editEvent" data-owner="${esc(owner)}" data-id="${esc(e.id)}">Muokkaa</button> <button class="quiet danger" data-a="delEvent" data-owner="${esc(owner)}" data-id="${esc(e.id)}">Poista</button>`:''}</div></div>`}).join('')||'<small class="mu">Ei vielä merkintöjä.</small>'}</div>`;
 }
 function getOwner(owner){const [kind,id]=owner.split(':');return (kind==='j'?S.j:S.tm).find(x=>x.id===id)}
-function showEvents(x,owner,st){return `<h2>Kokkausaikajana</h2>${tempChart(x)}${eventsHtml(x.events,st,owner)}<div class="eventbuttons"><button data-a="eventnew" data-owner="${owner}">＋ Merkintä</button><button data-a="eventcamera" data-owner="${owner}">📷 Kuva</button><button data-a="eventtemp" data-owner="${owner}">🌡 Lämpötila</button></div>`}
+function showEvents(x,owner,st){return `<h2>Kokkausaikajana</h2>${tempChart(x)}${eventsHtml(x.events,st,owner)}<div class="eventbuttons"><button data-a="eventnew" data-owner="${owner}">＋ Merkintä</button><button data-a="eventcamera" data-owner="${owner}">📷 Kuva</button><button data-a="eventtemp" data-owner="${owner}">🌡 Kirjaa lämpö</button></div>`}
 function cookCard(x){
  if(x.quick)return quickCard(x);
  const n=x.stopped||Date.now(),s=cs(x,n),id=esc(x.id),owner='t:'+id;
@@ -607,8 +616,8 @@ function cookCard(x){
  return `<div class="cc${!stopped&&s.fin?' fin':''}" id="cc-${id}"><div class="ch"><svg class="dl" viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"/><circle class="pgc" id="rg-${id}" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="${276.5*(1-s.pc)}" transform="rotate(-90 50 50)"/>${TK}<line class="hand" id="hd-${id}" x1="50" y1="50" x2="50" y2="18" transform="rotate(${s.pc*360} 50 50)"/><circle class="hub" cx="50" cy="50" r="3.5"/></svg><div class="dt"><b>${TI[x.tool]||'🍳'} ${esc(x.name)}</b><span class="dg" id="dg-${id}">${stopped?fmt(s.el):s.main}</span><small id="el-${id}">${stopped?'Peruttu · kulunut '+fmt(s.el):s.sub}</small></div></div>
  <small>${x.temp?'Lämpö '+esc(x.temp)+'. ':''}${x.core?'Tavoite '+esc(x.core)+'. ':''}${x.spice?'Mausteet: '+esc(x.spice):''}</small>
  <div class="ac"><button class="pri" data-a="cdone" data-id="${id}">Valmis · tallenna päiväkirjaan</button>${!stopped&&x.end?`<button data-a="cplus" data-id="${id}">+10 min</button>`:''}${x.rid&&S.r.some(r=>r.id===x.rid)?`<button data-a="recipeRead" data-id="${esc(x.rid)}">Ohjeet</button>`:''}${!stopped?`<button data-a="cancelTimer" data-id="${id}">Peru kello</button>`:''}<button class="danger" data-a="tdel" data-id="${id}">Poista</button></div>
- <div class="eventbuttons"><button data-a="eventcamera" data-owner="${owner}">📷 Ota kuva</button><button data-a="eventgallery" data-owner="${owner}">▧ Lisää kuva</button><button data-a="eventnew" data-owner="${owner}">＋ Merkintä</button><button data-a="eventtemp" data-owner="${owner}">🌡 Lämpötila</button></div>
- ${prepHtml(ensureCookIngredients(x),owner)}${tempChart(x)}${eventsHtml(x.events,x.start,owner)}
+ <div class="eventbuttons"><button data-a="eventcamera" data-owner="${owner}">📷 Ota kuva</button><button data-a="eventgallery" data-owner="${owner}">▧ Lisää kuva</button><button data-a="eventnew" data-owner="${owner}">＋ Merkintä</button><button data-a="eventtemp" data-owner="${owner}">🌡 Kirjaa lämpö</button></div>
+ ${btPanel(x)}${prepHtml(ensureCookIngredients(x),owner)}<div id="measure-chart-${id}">${tempChart(x)}</div><div id="measure-events-${id}">${eventsHtml(x.events,x.start,owner)}</div>
  </div>`;
 }
 function kView(){
@@ -640,7 +649,7 @@ A.cancelTimer=d=>{const x=S.tm.find(t=>t.id===d.id);if(!x||!confirm('Perutaanko 
 A.tdel=d=>{const x=S.tm.find(t=>t.id===d.id);if(!x||!confirm('Poistetaanko ajastin ja siihen liitetyt kuvat ja merkinnät?'))return;S.tm=S.tm.filter(t=>t!==x);save();render();tick();toast('Ajastin poistettu')};
 A.cdone=d=>{const x=S.tm.find(t=>t.id===d.id);if(!x)return;const n=x.stopped||Date.now(),events=[...x.events];if(!x.stopped)events.push(makeEvent('Kokkaus valmis',n));const e={id:uid(),t:x.name,rid:x.rid,tool:x.tool,temp:x.temp,core:x.core,spice:x.spice,d:n,start:x.start,min:Math.max(0,Math.round((n-x.start)/60000)),est:x.end?Math.round((x.end-x.start)/60000):0,rt:0,n:x.note||'',ph:[],ingredients:structuredClone(ensureCookIngredients(x)),events};S.j.unshift(e);S.tm=S.tm.filter(t=>t!==x);save();tick();JE=e.id;sheet();render()};
 function liveDial(now){S.tm.forEach(x=>{const s=cs(x,x.stopped||now),g=id=>document.getElementById(id+'-'+x.id);if(x.quick){const v=g('q-dg'),b=g('q-el');if(v)v.textContent=x.stopped?fmt(s.el):s.main;if(b)b.textContent=x.stopped?'Pysäytetty · kulunut '+fmt(s.el):s.sub;return}const d=g('dg');if(!d)return;d.textContent=x.stopped?fmt(s.el):s.main;g('el').textContent=x.stopped?'Peruttu · kulunut '+fmt(s.el):s.sub;g('rg').setAttribute('stroke-dashoffset',276.5*(1-s.pc));g('hd').setAttribute('transform','rotate('+s.pc*360+' 50 50)')})}
-function tick(){if(!S||restoring)return;autoWake();const now=Date.now();let ch=false;S.tm.forEach(x=>{if(!x.stopped&&x.end&&!x.fin&&x.end<=now){x.fin=1;x.events.push(makeEvent('Ajastimen tavoiteaika täynnä',x.end));ch=true;alarm()}});if(ch){save();if(V==='k'&&!eventDraft&&!O&&!NF&&!JE&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))render()}$('#tb').innerHTML=S.tm.filter(x=>!x.stopped).map(x=>`<button class="tc${x.fin?' fin':''}" data-a="tgo">${esc(x.name)}<b>${x.end&&!x.fin?fmt(Math.max(0,Math.round((x.end-now)/1000))):fmt(Math.max(0,Math.round((now-x.start)/1000)))}</b></button>`).join('');if(V==='k')liveDial(now)}
+function tick(){if(!S||restoring)return;btHousekeeping();autoWake();const now=Date.now();let ch=false;S.tm.forEach(x=>{if(!x.stopped&&x.end&&!x.fin&&x.end<=now){x.fin=1;x.events.push(makeEvent('Ajastimen tavoiteaika täynnä',x.end));ch=true;alarm()}});if(ch){save();if(V==='k'&&!eventDraft&&!O&&!NF&&!JE&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))render()}$('#tb').innerHTML=S.tm.filter(x=>!x.stopped).map(x=>`<button class="tc${x.fin?' fin':''}" data-a="tgo">${esc(x.name)}<b>${x.end&&!x.fin?fmt(Math.max(0,Math.round((x.end-now)/1000))):fmt(Math.max(0,Math.round((now-x.start)/1000)))}</b></button>`).join('');if(V==='k')liveDial(now)}
 function draftEvent(owner,id=null){const x=getOwner(owner);if(!x)return false;const e=id?(x.events||[]).find(e=>e.id===id):null;if(id&&!e)return false;eventDraft={kind:'event',owner,id,at:e?.at||Date.now(),title:e?.title||'',photo:e?.photo||'',grillTemp:e?.grillTemp??'',coreTemp:e?.coreTemp??''};return true}
 A.eventnew=d=>{if(draftEvent(d.owner))sheet()};
 A.editEvent=d=>{if(draftEvent(d.owner,d.id))sheet()};
@@ -650,7 +659,7 @@ A.eventgallery=d=>{if(draftEvent(d.owner)){sheet();$('#eventGallery').click()}};
 A.cameraDraft=()=>$('#eventCamera').click();A.galleryDraft=()=>$('#eventGallery').click();
 A.clearDraftPhoto=()=>{if(eventDraft?.kind==='event'){eventDraft.photo='';sheet()}};
 A.cancelDraft=()=>{eventDraft=null;sheet();render()};
-A.saveEvent=()=>{const d=eventDraft;if(!d||d.kind!=='event'||photoBusy)return;const x=getOwner(d.owner);if(!x)return A.cancelDraft();const grillTemp=temperatureValue(d.grillTemp),coreTemp=temperatureValue(d.coreTemp);if(Number.isNaN(grillTemp)||Number.isNaN(coreTemp))return toast('Tarkista lämpötila (−50…600 °C)');const text=d.title.trim()||(grillTemp!==null||coreTemp!==null?'Lämpötilamittaus':d.photo?'Kuva':'');if(!text)return toast('Lisää merkintä, kuva tai lämpötila');const e={id:d.id||uid(),at:d.at,title:text,photo:d.photo,grillTemp,coreTemp};x.events=x.events||[];if(d.id){const i=x.events.findIndex(e=>e.id===d.id);if(i<0)return A.cancelDraft();x.events[i]=e}else x.events.push(e);save();eventDraft=null;sheet();render();toast('Merkintä tallennettu')};
+A.saveEvent=()=>{const d=eventDraft;if(!d||d.kind!=='event'||photoBusy)return;const x=getOwner(d.owner);if(!x)return A.cancelDraft();const grillTemp=temperatureValue(d.grillTemp),coreTemp=temperatureValue(d.coreTemp);if(Number.isNaN(grillTemp)||Number.isNaN(coreTemp))return toast('Tarkista lämpötila (−50…600 °C)');const text=d.title.trim()||(grillTemp!==null||coreTemp!==null?'Lämpötilamittaus':d.photo?'Kuva':'');if(!text)return toast('Lisää merkintä, kuva tai lämpötila');const e={id:d.id||uid(),at:d.at,title:text,photo:d.photo,grillTemp,coreTemp};x.events=x.events||[];if(d.id){const i=x.events.findIndex(e=>e.id===d.id);if(i<0)return A.cancelDraft();const old=x.events[i];if(old.source==='bluetooth'&&temperatureValue(old.grillTemp)===grillTemp&&temperatureValue(old.coreTemp)===coreTemp)e.source='bluetooth';x.events[i]=e}else x.events.push(e);save();eventDraft=null;sheet();render();toast('Merkintä tallennettu')};
 document.addEventListener('input',e=>{if(eventDraft?.kind==='event'&&e.target.id==='eventTitle')eventDraft.title=e.target.value;if(e.target.id==='recipePickerSearch'){const q=e.target.value.toLocaleLowerCase('fi');document.querySelectorAll('#recipePickerList [data-a=chooseRecipe]').forEach(x=>x.hidden=!x.textContent.toLocaleLowerCase('fi').includes(q))}});
 document.addEventListener('change',async e=>{if(!['eventCamera','eventGallery'].includes(e.target.id))return;const file=e.target.files?.[0],d=eventDraft;e.target.value='';if(!file||d?.kind!=='event')return;photoBusy=true;try{const data=await shrink(file);if(eventDraft!==d)return;d.photo=data;sheet()}catch(err){toast('Kuvaa ei voitu avata')}finally{photoBusy=false}});
 function sheet(){
@@ -680,7 +689,7 @@ async function restoreText(raw){
  if(restoring)return;let j;try{j=checkedBackup(raw)}catch(e){toast('Tiedosto tai teksti ei ole kelvollinen Ruokakirjan varmuuskopio');return}
  const photos=j.r.reduce((a,r)=>a+(r.ph?.length||0),0)+(j.j||[]).reduce((a,r)=>a+(r.ph?.length||0)+(r.events||[]).filter(e=>e.photo).length,0)+(j.tm||[]).reduce((a,r)=>a+(r.events||[]).filter(e=>e.photo).length,0)+(validPhoto(j.th?.wallPhoto)?1:0);
  if(!confirm('Palautetaanko varmuuskopio?\n\n'+j.r.length+' reseptiä · '+photos+' kuvaa · '+(j.j||[]).length+' päiväkirjamerkintää\n\nTämä korvaa nykyiset tiedot. Ota ensin nykyisestä kirjasta varmuuskopio, jos niitä tarvitaan.'))return;
- const prev=S;restoring=true;document.body.style.pointerEvents='none';
+ const prev=S;restoring=true;if(btSession)btStop(btSession);document.body.style.pointerEvents='none';
  try{S=j;normaliseBook();const ok=await save();if(!ok)throw new Error('Tallennus epäonnistui');recipeCatFilter='';recipeFavOnly=false;shopSelected.clear();O=JE=NF=XT=AQ=PT=eventDraft=null;applyTheme();V='r';sheet();render();toast('Varmuuskopio palautettu')}
  catch(e){S=prev;applyTheme();render();toast('Palautus epäonnistui. Aiemmat tiedot säilytettiin.')}
  finally{restoring=false;document.body.style.pointerEvents='';tick()}
@@ -787,16 +796,27 @@ function temperatureValue(v){if(v===undefined||v===null||String(v).trim()==='')r
 function temperatureRows(x){return (x.events||[]).filter(e=>e.grillTemp!=null||e.coreTemp!=null).sort((a,b)=>a.at-b.at)}
 function readingTags(e){const g=temperatureValue(e.grillTemp),c=temperatureValue(e.coreTemp);return (Number.isFinite(g)||Number.isFinite(c))?`<div class="readingtags">${Number.isFinite(g)?`<span class="readingtag">Grilli / uuni ${fr(g)} °C</span>`:''}${Number.isFinite(c)?`<span class="readingtag">Sisälämpö ${fr(c)} °C</span>`:''}</div>`:''}
 function tempChart(x){
- const rows=temperatureRows(x).filter(e=>Number.isFinite(temperatureValue(e.grillTemp))||Number.isFinite(temperatureValue(e.coreTemp)));
+ const rows=temperatureRows(x).filter(e=>Number.isFinite(+e.at)&&(Number.isFinite(temperatureValue(e.grillTemp))||Number.isFinite(temperatureValue(e.coreTemp))));
  if(!rows.length)return '';
- const series=[['grillTemp','Grilli / uuni','var(--hot)'],['coreTemp','Sisälämpö','var(--ac)']].map(([k,label,color])=>({k,label,color,points:rows.filter(e=>Number.isFinite(temperatureValue(e[k]))).map(e=>({at:Number(e.at),value:temperatureValue(e[k])}))})).filter(s=>s.points.length);
- const points=series.flatMap(s=>s.points),minAt=Math.min(Number(x.start||rows[0].at),...points.map(p=>p.at)),maxAt=Math.max(minAt+60000,...points.map(p=>p.at));
- const vals=points.map(p=>p.value),lo=Math.floor((Math.min(...vals)-5)/10)*10,hi=Math.ceil((Math.max(...vals)+5)/10)*10;
- const Y=v=>126-(v-lo)/(hi-lo)*103,X=t=>35+(t-minAt)/(maxAt-minAt)*246;
- const tks=[lo,lo+(hi-lo)/2,hi];
- const grid=tks.map(v=>`<line x1="35" y1="${Y(v)}" x2="281" y2="${Y(v)}" stroke="var(--ln)" stroke-dasharray="3 3"/><text x="29" y="${Y(v)+3}" text-anchor="end" font-size="9" fill="var(--mu)">${fr(v)}°</text>`).join('');
- const plots=series.map(s=>`<polyline points="${s.points.map(p=>X(p.at)+','+Y(p.value)).join(' ')}" fill="none" stroke="${s.color}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>${s.points.map(p=>`<circle cx="${X(p.at)}" cy="${Y(p.value)}" r="3" fill="${s.color}"><title>${clk(p.at)} · ${fr(p.value)} °C</title></circle>`).join('')}`).join('');
- return `<div class="tempchart"><div class="tempstats">${series.map(s=>`<div class="tempstat"><small>${s.label}</small><b>${fr(s.points.at(-1).value)} °C</b><small>${clk(s.points.at(-1).at)}</small></div>`).join('')}</div><svg viewBox="0 0 300 154" role="img" aria-label="Kirjattujen lämpötilojen kehitys ajan suhteen">${grid}${plots}<text x="35" y="146" font-size="10" fill="var(--mu)">${clk(minAt)}</text><text x="281" y="146" text-anchor="end" font-size="10" fill="var(--mu)">${clk(maxAt)}</text></svg><div class="chartlegend">${series.map(s=>`<span><i style="background:${s.color}"></i>${s.label}</span>`).join('')}<span>Manuaaliset mittaukset</span></div><details><summary>Näytä mittaustaulukko (${rows.length})</summary><table><thead><tr><th>Aika</th><th>Grilli / uuni</th><th>Sisälämpö</th></tr></thead><tbody>${rows.map(e=>`<tr><td>${clk(e.at)}</td><td>${Number.isFinite(temperatureValue(e.grillTemp))?fr(temperatureValue(e.grillTemp))+' °C':'—'}</td><td>${Number.isFinite(temperatureValue(e.coreTemp))?fr(temperatureValue(e.coreTemp))+' °C':'—'}</td></tr>`).join('')}</tbody></table></details></div>`;
+ const series=[['grillTemp','Grilli / uuni','var(--hot)'],['coreTemp','Sisälämpö','var(--ac)']].map(([k,label,color])=>({k,label,color,points:rows.filter(e=>Number.isFinite(temperatureValue(e[k]))).map(e=>({at:Number(e.at),value:temperatureValue(e[k]),bt:e.source==='bluetooth'}))})).filter(s=>s.points.length);
+ const points=series.flatMap(s=>s.points);
+ const minData=points.reduce((v,p)=>Math.min(v,p.at),Infinity),maxData=points.reduce((v,p)=>Math.max(v,p.at),-Infinity);
+ const minAt=Math.min(Number(x.start)||minData,minData),maxAt=Math.max(minAt+60000,maxData);
+ const range=points.reduce(([lo,hi],p)=>[Math.min(lo,p.value),Math.max(hi,p.value)],[Infinity,-Infinity]);
+ const step=Math.max(5,Math.ceil((range[1]-range[0]+10)/20)*5),lo=Math.floor((range[0]-3)/step)*step,hi=Math.ceil((range[1]+3)/step)*step;
+ const X=t=>42+(t-minAt)/(maxAt-minAt)*265,Y=v=>150-(v-lo)/(hi-lo)*128;
+ const grid=Array.from({length:Math.round((hi-lo)/step)+1},(_,i)=>lo+i*step).map(v=>`<line x1="42" y1="${Y(v)}" x2="307" y2="${Y(v)}" stroke="var(--ln)" stroke-dasharray="3 4"/><text x="35" y="${Y(v)+3}" text-anchor="end" font-size="10" fill="var(--mu)">${fr(v)}°</text>`).join('');
+ const timeLabel=t=>maxAt-minAt>=86400000?new Date(t).toLocaleDateString('fi-FI',{day:'numeric',month:'numeric'})+' '+clk(t):clk(t);
+ const timeGrid=[0,.5,1].map((p,i)=>{const t=minAt+p*(maxAt-minAt);return `<line x1="${X(t)}" y1="22" x2="${X(t)}" y2="150" stroke="var(--ln)" opacity=".55"/><text x="${X(t)}" y="168" text-anchor="${['start','middle','end'][i]}" font-size="10" fill="var(--mu)">${timeLabel(t)}</text>`}).join('');
+ const plots=series.map(s=>{
+  const pp=s.points,lines=pp.slice(1).map((p,i)=>{const q=pp[i];return `<line x1="${X(q.at)}" y1="${Y(q.value)}" x2="${X(p.at)}" y2="${Y(p.value)}" stroke="${s.color}" stroke-width="2.3" stroke-linecap="round" ${p.at-q.at>15*60000?'stroke-dasharray="5 4"':''}/>`}).join('');
+  const marks=pp.map(p=>{const a=X(p.at),b=Y(p.value),label=`${timeLabel(p.at)} · ${fr(p.value)} °C · ${p.bt?'Bluetooth':'Käsin'}`;return p.bt?`<path d="M${a} ${b-3.4} L${a+3.4} ${b} L${a} ${b+3.4} L${a-3.4} ${b} Z" fill="${s.color}" stroke="var(--sf)" stroke-width=".7"><title>${label}</title></path>`:`<circle cx="${a}" cy="${b}" r="3.3" fill="var(--sf)" stroke="${s.color}" stroke-width="1.8"><title>${label}</title></circle>`}).join('');
+  return lines+marks;
+ }).join('');
+ const btCount=rows.filter(e=>e.source==='bluetooth').length;
+ const stats=series.map(s=>{const last=s.points.at(-1),r=s.points.reduce(([a,b],p)=>[Math.min(a,p.value),Math.max(b,p.value)],[Infinity,-Infinity]);return `<div class="tempstat"><small>${s.label}</small><b>${fr(last.value)} °C</b><small>${clk(last.at)} · ${last.bt?'Bluetooth':'Käsin'}</small><small class="temp-range">Min ${fr(r[0])}° · Max ${fr(r[1])}°</small></div>`}).join('');
+ const value=(e,k)=>Number.isFinite(temperatureValue(e[k]))?fr(temperatureValue(e[k]))+' °C':'—';
+ return `<div class="tempchart"><div class="sec-head"><h2>Lämpötilakäyrä</h2><small>${rows.length} mittausta</small></div><div class="tempstats">${stats}</div><svg viewBox="0 0 320 178" role="img" aria-label="Kirjattujen lämpötilojen kehitys ajan suhteen">${grid}${timeGrid}${plots}</svg><div class="chartlegend">${series.map(s=>`<span><i style="background:${s.color}"></i>${s.label}</span>`).join('')}</div><div class="chart-source">${btCount?'◆ Bluetooth ('+btCount+') · ':''}○ Manuaaliset mittaukset (${rows.length-btCount})<br>Viivat yhdistävät tallennetut mittaukset. Pitkät välit on merkitty katkoviivalla.</div><details><summary>Näytä mittaustaulukko (${rows.length})</summary><div class="chart-table"><table><thead><tr><th>Aika</th><th>Grilli / uuni</th><th>Sisälämpö</th><th>Lähde</th></tr></thead><tbody>${rows.map(e=>`<tr><td>${timeLabel(+e.at)}</td><td>${value(e,'grillTemp')}</td><td>${value(e,'coreTemp')}</td><td>${e.source==='bluetooth'?'BT':'Käsin'}</td></tr>`).join('')}</tbody></table></div></details></div>`;
 }
 function tempFields(d){return `<div class="gr"><label>Grillin / uunin lämpötila (°C)<input id="eventGrillTemp" type="text" inputmode="decimal" placeholder="Esim. 125" value="${esc(d.grillTemp??'')}"></label><label>Ruoan sisälämpötila (°C)<input id="eventCoreTemp" type="text" inputmode="decimal" placeholder="Esim. 70" value="${esc(d.coreTemp??'')}"></label></div>`}
 A.eventtemp=d=>{if(draftEvent(d.owner)){eventDraft.title='Lämpötilamittaus';sheet();setTimeout(()=>$('#eventGrillTemp')?.focus(),40)}};
@@ -860,6 +880,210 @@ A.autoWakeToggle=()=>{S.th.wakeAuto=!S.th.wakeAuto;save();autoWake();render()};
 const oldWake=A.wl;A.wl=async()=>{if(S.th.wakeAuto&&wl){S.th.wakeAuto=false;autoOwned=false;save()}await oldWake();if(eventDraft?.kind==='read')sheet()};
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'}).then(reg=>reg.update().catch(()=>{})).catch(console.error);
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S?.th?.m==='auto'){applyTheme();if(V==='m')render()}})}catch(e){}
+/* A550 interoperable BLE reader based on observed packet formats. */
+(function(root){
+  const checksum=bytes=>Array.from(bytes).reduce((a,b)=>a^b,0);
+  function frame(code,payload){const a=[code,payload.length+3,...payload];return Uint8Array.from([...a,checksum(a)]);}
+  function valid(a){return a.length>=3&&a.length===a[1]&&checksum(a)===0;}
+  function tokenPayload(token,nonce){return [token[4],token[3],token[0],token[5],token[1],token[2],nonce];}
+  function clockPayload(nonce,seconds=Math.floor(Date.now()/1000)){return [seconds&255,(seconds>>>8)&255,(seconds>>>16)&255,(seconds>>>24)&255,nonce];}
+  function decode(a,nonce){
+    if(!valid(a)||a[0]!==0x84||a.length!==12||a[10]!==nonce)return null;
+    const probe=a[3]>>>4,raw=(a[9]<<2)|(a[8]&3);if(probe>1)return null;
+    // The device encodes Fahrenheit with an offset of 100; display in Celsius.
+    // 0..3 are probe-condition sentinels, not temperatures.
+    const validTemperature=raw>=60&&raw<=582;
+    const temperatureF=validTemperature?raw-100:null;
+    const temperatureCExact=validTemperature?(temperatureF-32)*5/9:null;
+    return {probe,raw,temperatureF,temperatureCExact,temperature:validTemperature?Math.round(temperatureCExact):null,validTemperature,batteryRaw:a[2]&127,status:raw===0?'Liian matala':raw===1?'Liian korkea':raw===2?'Anturi ei kytketty':raw===3?'Anturivika':!validTemperature?'Mittausalueen ulkopuolella':'OK'};
+  }
+  function decodeMissing(a){if(!valid(a)||a.length!==7||a[0]!==0xFF||a[2]!==0x09||a[4]!==0xA4)return null;const probe=a[5]>>>4;if(probe>1)return null;return {probe,raw:null,temperature:null,validTemperature:false,status:'Anturi ei kytketty / anturivika',batteryRaw:null};}
+  const api={checksum,frame,valid,tokenPayload,clockPayload,decode,decodeMissing};
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.A550=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+// Ruokakirja 2.3 — optional local A550 Bluetooth recording.
+const BT_SERVICE='00006301-0000-0041-4c50-574953450000', BT_NOTIFY='00006302-0000-0041-4c50-574953450000', BT_WRITE='00006303-0000-0041-4c50-574953450000';
+const BT_INTERVALS=[0,1,5,10,15], BT_ROLES=['core','grill','off'], BT_NAMES={core:'Sisälämpö',grill:'Grilli / uuni',off:'Ei käytössä'}, BT_POLL=5000, BT_STALE=25000;
+let btSession=null;
+const btNotices=new Map();
+function btConfig(x){
+ const c=x.bt&&typeof x.bt==='object'?x.bt:{};
+ const roles=Array.isArray(c.roles)?[0,1].map(i=>BT_ROLES.includes(c.roles[i])?c.roles[i]:i===0?'core':'grill'):['core','grill'];
+ if(roles[0]===roles[1]&&roles[0]!=='off')roles[1]='off';
+ return {interval:BT_INTERVALS.includes(c.interval)?c.interval:5,roles};
+}
+function btOwner(s){return S?.tm?.find(x=>x.id===s.owner&&!x.stopped&&!x.quick&&x.bt)}
+function btAlive(s){return !!s&&btSession===s&&!restoring&&!!btOwner(s)}
+function btReady(s){return btAlive(s)&&s.ready&&!!s.device?.gatt?.connected}
+function btFresh(m){return !!m?.validTemperature&&Date.now()-m.at<=BT_STALE}
+function btState(s,message){if(btAlive(s)){s.message=message;btRefresh()}}
+function btSet(id,html){const e=document.getElementById(id);if(e&&e.dataset.btMarkup!==html){e.dataset.btMarkup=html;e.innerHTML=html}}
+function btLiveHtml(x){
+ const s=btSession?.owner===x.id?btSession:null,c=btConfig(x);
+ return c.roles.map((role,i)=>{
+  const m=s?.live[i],fresh=btReady(s)&&btFresh(m),label=role==='off'?'Ei käytössä':!s?.ready?'Ei yhteyttä':!m?'Odotetaan lukemaa':Date.now()-m.at>BT_STALE?'Ei tuoretta lukemaa':m.status;
+  return `<div class="bt-reading"><small>Anturi ${i+1} · ${BT_NAMES[role]}</small><b>${role!=='off'&&fresh?fr(m.temperature)+' °C':'—'}</b><small>${role!=='off'&&fresh?'Päivitetty '+clk(m.at):esc(label)}</small></div>`;
+ }).join('');
+}
+function btStatusHtml(x){
+ const s=btSession?.owner===x.id?btSession:null;
+ const c=btConfig(x),other=btSession&&btSession.owner!==x.id;
+ let msg=s?.message||btNotices.get(x.id)||'Ei yhdistetty';
+ if(other)msg='Mittari on käytössä toisessa kokkauksessa.';
+ else if(!navigator.bluetooth)msg='Bluetooth ei ole saatavilla. Avaa Ruokakirja Androidin Chromessa.';
+ let next='';
+ if(s?.ready&&c.interval>0&&s.nextAt)next=s.nextAt>Date.now()?' · Seuraava tallennus noin '+clk(s.nextAt):' · Odotetaan tallennettavaa lukemaa';
+ else if(s?.ready&&c.interval===0)next=' · Tallennus vain napista';
+ return `<div class="bt-status"><i class="${btReady(s)?'online':''}"></i><span>${esc(msg+next)}</span></div>`;
+}
+function btControls(x){
+ const s=btSession?.owner===x.id?btSession:null,other=btSession&&btSession.owner!==x.id,id=esc(x.id),c=btConfig(x);
+ return `<div class="bt-actions">${s?`<button class="pri" data-a="btMeasure" data-id="${id}" ${!btReady(s)||s.manualRequested||s.saving||c.roles.every(r=>r==='off')?'disabled':''}>${s.manualRequested||s.saving?'Mitataan…':'Mittaa nyt'}</button><button data-a="btDisconnect" data-id="${id}">Katkaise</button>`:`<button class="pri" data-a="btConnect" data-id="${id}" ${other||!navigator.bluetooth||c.roles.every(r=>r==='off')?'disabled':''}>Yhdistä mittari</button>`}</div>`;
+}
+function btPanel(x){
+ if(x.stopped||x.quick)return '';
+ const id=esc(x.id);
+ if(!x.bt)return `<button class="bt-enable" data-a="btEnable" data-id="${id}">＋ Bluetooth-lämpömittari</button>`;
+ const c=btConfig(x);
+ return `<section class="bt-panel"><div class="bt-heading"><h2>Bluetooth-lämpömittari</h2><button class="quiet" data-a="btDisable" data-id="${id}">Piilota</button></div><div class="bt-model">Clas Ohlson A550 / Grill Smart</div><div id="bt-status-${id}">${btStatusHtml(x)}</div><div class="bt-readings" id="bt-live-${id}">${btLiveHtml(x)}</div><div class="bt-settings"><label>Anturi 1<select data-bt="role0" data-id="${id}">${BT_ROLES.map(r=>`<option value="${r}" ${r===c.roles[0]?'selected':''}>${BT_NAMES[r]}</option>`).join('')}</select></label><label>Anturi 2<select data-bt="role1" data-id="${id}">${BT_ROLES.map(r=>`<option value="${r}" ${r===c.roles[1]?'selected':''}>${BT_NAMES[r]}</option>`).join('')}</select></label></div><label>Tallenna mittaus<select data-bt="interval" data-id="${id}">${BT_INTERVALS.map(v=>`<option value="${v}" ${c.interval===v?'selected':''}>${v===0?'Vain Mittaa nyt -painikkeesta':v+' min välein'}</option>`).join('')}</select></label><div id="bt-controls-${id}">${btControls(x)}</div><p class="bt-warning">Pidä sovellus näkyvissä ja näyttö päällä. Taustalla mittaus voi keskeytyä.</p><details class="bt-help"><summary>Yhdistämisohje ja huomio</summary><p>Sulje Grill Smart ja Bluetooth-testisivu. Käynnistä mittari. Ensimmäisellä kerralla paina PAIR juuri ennen yhdistämistä ja valitse GS_-alkuinen laite. Yhdistä uudelleen tarvittaessa.</p><p>Pidä Ruokakirja näkyvissä ja näyttö päällä. Lukitus tai taustalle siirtyminen voi keskeyttää mittaukset. Älä käytä Ruokakirjaa ainoana kypsyyden tai hälytyksen varmistuksena.</p></details></section>`;
+}
+function btRefresh(){
+ if(!S||restoring||V!=='k')return;
+ for(const x of S.tm){if(!x.bt||x.stopped||x.quick)continue;btSet('bt-status-'+x.id,btStatusHtml(x));btSet('bt-live-'+x.id,btLiveHtml(x));btSet('bt-controls-'+x.id,btControls(x))}
+}
+function btChartRefresh(x){
+ if(V!=='k')return;
+ const el=document.getElementById('measure-chart-'+x.id),tl=document.getElementById('measure-events-'+x.id);
+ if(el){const open=el.querySelector('details')?.open;el.innerHTML=tempChart(x);if(open&&el.querySelector('details'))el.querySelector('details').open=true}
+ if(tl)tl.innerHTML=eventsHtml(x.events,x.start,'t:'+x.id);
+}
+function btStop(s,message='Yhteys katkaistu'){
+ if(!s||btSession!==s)return;
+ btSession=null;s.ready=false;clearTimeout(s.timer);
+ if(s.waiter){const w=s.waiter;s.waiter=null;clearTimeout(w.timer);w.reject(new Error('Yhteys katkaistu'))}
+ try{s.characteristic?.removeEventListener('characteristicvaluechanged',s.receive)}catch{}
+ try{s.device?.removeEventListener('gattserverdisconnected',s.disconnected);if(s.device?.gatt?.connected)s.device.gatt.disconnect()}catch{}
+ btNotices.set(s.owner,message);btRefresh();
+}
+function btHousekeeping(){
+ if(btSession&&!btAlive(btSession))btStop(btSession);
+ else if(btSession?.ready&&!btSession.device?.gatt?.connected)btStop(btSession,'Yhteys katkesi. Yhdistä uudelleen.');
+ if(btSession)btRefresh();
+}
+function btReceive(s,e){
+ if(!btAlive(s)||!s.waiter)return;
+ const d=e.target.value;if(!d)return;const a=new Uint8Array(d.buffer,d.byteOffset,d.byteLength).slice();
+ if(!A550.valid(a))return;
+ const w=s.waiter;
+ if(a[0]===0xff&&a.length===7){
+  if(a[4]!==w.command||(w.command===0xA4&&(a[5]>>>4)!==w.probe))return;
+  s.waiter=null;clearTimeout(w.timer);
+  if(A550.decodeMissing(a))w.resolve(a);else w.reject(new Error('Mittari ilmoitti virheestä'));
+ }else if(a[0]===w.expected&&(a[0]!==0x84||((a[3]>>>4)===w.probe&&a[10]===s.nonce))){
+  s.waiter=null;clearTimeout(w.timer);w.resolve(a);
+ }
+}
+async function btRequest(s,code,payload,expected){
+ if(!btAlive(s)||!s.writer||!s.device?.gatt?.connected)throw new Error('Ei yhteyttä mittariin');
+ if(s.waiter)throw new Error('Edellinen mittaus on kesken');
+ const a=A550.frame(code,payload);
+ let w;
+ const response=new Promise((resolve,reject)=>{w={expected,command:code,probe:code===0xA4?payload[0]:null,resolve,reject,timer:null};s.waiter=w;w.timer=setTimeout(()=>{if(s.waiter===w)s.waiter=null;reject(new Error('Mittari ei vastannut'))},4500)});
+ response.catch(()=>{});
+ try{
+  const c=s.writer;
+  const write=c.properties.write&&c.writeValueWithResponse?c.writeValueWithResponse(a):c.properties.writeWithoutResponse&&c.writeValueWithoutResponse?c.writeValueWithoutResponse(a):c.writeValue(a);
+  // Return only after both write and reply; time out even if browser's write hangs.
+  let timer;
+  try{return await Promise.race([Promise.all([write,response]).then(([,reply])=>reply),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Bluetooth-kysely aikakatkaistiin')),6000)})])}
+  finally{clearTimeout(timer)}
+ }catch(e){if(s.waiter===w){s.waiter=null;clearTimeout(w.timer);w.reject(e)}throw e}
+}
+function btToken(s){
+ try{const a=JSON.parse(localStorage.getItem('ruokakirja-a550-pair-v1:'+s.device.id)||'null');return Array.isArray(a)&&a.length===6&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=255)?a:null}catch{return null}
+}
+async function btProtocol(s){
+ const info=await btRequest(s,0xA0,[0x0F],0x80);
+ if(info.length!==6)throw new Error('Odottamaton tilavastaus');
+ s.nonce=info[4];let token=btToken(s);
+ if(info[2]!==0){
+  btState(s,'Paritetaan mittaria…');
+  const reg=await btRequest(s,0xA1,[s.nonce],0x81);
+  if(reg.length!==10||reg[8]!==s.nonce)throw new Error('Pariliitos ei täsmää');
+  token=Array.from(reg.slice(2,8));
+  try{localStorage.setItem('ruokakirja-a550-pair-v1:'+s.device.id,JSON.stringify(token))}catch{}
+ }else if(!token)throw new Error('Ensimmäinen yhdistäminen: katkaise yhteys, paina mittarin PAIR ja yritä uudelleen.');
+ btState(s,'Vahvistetaan pariliitos…');
+ const ack=await btRequest(s,0xAC,A550.tokenPayload(token,s.nonce),0x8C);
+ if(ack.length!==5||ack[3]!==s.nonce)throw new Error('Pariliitos ei täsmää');
+ const clock=await btRequest(s,0xAA,A550.clockPayload(s.nonce),0x8A);
+ if(clock.length!==5||clock[3]!==s.nonce)throw new Error('Kellon synkronointi epäonnistui');
+ if(!btAlive(s))return;s.ready=true;s.nextAt=Date.now();btState(s,'Yhdistetty: '+s.device.name);await btRun(s);
+}
+A.btConnect=async d=>{
+ const x=S.tm.find(x=>x.id===d.id&&!x.stopped&&!x.quick&&x.bt);if(!x||btSession)return;
+ if(!navigator.bluetooth)return toast('Avaa Ruokakirja Androidin Chromessa');
+ const s={owner:x.id,message:'Valitse GS_-alkuinen mittari…',live:[null,null],ready:false,running:false,manualRequested:false,saving:false,nextAt:0,failures:0};btSession=s;btRefresh();
+ try{
+  const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'GS_'}],optionalServices:[BT_SERVICE]});
+  if(!btAlive(s))return;
+  s.device=dev;s.disconnected=()=>btStop(s,'Yhteys katkesi. Yhdistä uudelleen.');dev.addEventListener('gattserverdisconnected',s.disconnected);
+  btState(s,'Yhdistetään '+dev.name+'…');
+  const server=await dev.gatt.connect();if(!btAlive(s)){if(!btSession||btSession.device!==dev)dev.gatt.disconnect();return}
+  const service=await server.getPrimaryService(BT_SERVICE);if(!btAlive(s))return;
+  s.characteristic=await service.getCharacteristic(BT_NOTIFY);if(!btAlive(s))return;
+  s.writer=await service.getCharacteristic(BT_WRITE);if(!btAlive(s))return;
+  s.receive=e=>btReceive(s,e);s.characteristic.addEventListener('characteristicvaluechanged',s.receive);await s.characteristic.startNotifications();
+  if(btAlive(s))await btProtocol(s);
+ }catch(e){if(btAlive(s))btStop(s,e.name==='NotFoundError'?'Yhdistäminen peruttiin.':(e.message||'Yhdistäminen epäonnistui'))}
+};
+function btSchedule(s,delay=BT_POLL){if(!btReady(s))return;clearTimeout(s.timer);s.timer=setTimeout(()=>btRun(s),delay)}
+async function btRun(s){
+ if(!btReady(s)||s.running)return;
+ clearTimeout(s.timer);s.running=true;
+ const requested=s.manualRequested;s.manualRequested=false;s.saving=requested;btRefresh();
+ const fresh=[null,null];let errors=0;
+ try{
+  for(let i=0;i<2;i++){
+   if(!btReady(s))return;
+   try{const a=await btRequest(s,0xA4,[i,s.nonce],0x84);if(!btReady(s))return;
+    const m=A550.decode(a,s.nonce)||A550.decodeMissing(a);if(!m||m.probe!==i)throw new Error('Väärän anturin vastaus');
+    fresh[i]=s.live[i]={...m,at:Date.now()};
+   }catch(e){if(!btReady(s))return;s.live[i]=null;errors++}
+  }
+  if(!btReady(s))return;
+  s.failures=errors===2?s.failures+1:0;
+  if(s.failures>=3){btStop(s,'Mittari ei vastaa. Yhdistä uudelleen.');return}
+  const x=btOwner(s),c=btConfig(x),now=Date.now(),due=c.interval>0&&now>=s.nextAt;
+  s.message=errors?'Mittaus viivästyy · tarkista anturit':'Yhdistetty: '+s.device.name;
+  if(requested||due){
+   const rec={...makeEvent('Bluetooth-lämpötilamittaus',now),source:'bluetooth'};
+   for(let i=0;i<2;i++)if(btFresh(fresh[i])&&c.roles[i]!=='off')rec[c.roles[i]==='core'?'coreTemp':'grillTemp']=fresh[i].temperature;
+   if(rec.coreTemp!=null||rec.grillTemp!=null){
+    x.events.push(rec);if(c.interval>0)s.nextAt=now+c.interval*60000;else s.nextAt=0;
+    const ok=await save();
+    if(btAlive(s)){btChartRefresh(x);if(requested)toast(ok?'Bluetooth-mittaus tallennettu':'Mittaus jäi muistiin, tallennus epäonnistui');if(!ok)s.message='Tallennus epäonnistui';}
+   }else if(requested)toast('Ei kelvollista lämpötilaa. Tarkista anturit.');
+  }
+ }finally{
+  s.saving=false;s.running=false;
+  if(btReady(s)){btRefresh();btSchedule(s,s.manualRequested?0:BT_POLL)}
+ }
+}
+A.btEnable=d=>{const x=S.tm.find(x=>x.id===d.id&&!x.stopped&&!x.quick);if(!x)return;x.bt=btConfig(x);save();render()};
+A.btDisable=d=>{const x=S.tm.find(x=>x.id===d.id);if(!x)return;if(btSession?.owner===x.id)btStop(btSession);delete x.bt;save();render()};
+A.btDisconnect=d=>{if(btSession?.owner===d.id)btStop(btSession)};
+A.btMeasure=d=>{const s=btSession;if(!s||s.owner!==d.id||!btReady(s)||s.manualRequested||s.saving)return;s.manualRequested=true;btRefresh();if(!s.running)btRun(s)};
+document.addEventListener('change',e=>{
+ const d=e.target.dataset;if(!d?.bt)return;
+ const x=S.tm.find(x=>x.id===d.id&&x.bt&&!x.stopped);if(!x)return;
+ const c=btConfig(x);if(d.bt==='interval'&&BT_INTERVALS.includes(Number(e.target.value))){c.interval=Number(e.target.value);if(btSession?.owner===x.id)btSession.nextAt=c.interval?Date.now()+c.interval*60000:0}
+ else if(['role0','role1'].includes(d.bt)&&BT_ROLES.includes(e.target.value)){const i=Number(d.bt.slice(-1));c.roles[i]=e.target.value;if(c.roles[i]!=='off'&&c.roles[i]===c.roles[1-i])c.roles[1-i]='off';}
+ else return;
+ x.bt=c;save();render();
+});
+
 boot();
 </script>
 </body>
