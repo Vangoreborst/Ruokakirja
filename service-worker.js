@@ -1,4 +1,4 @@
-const CACHE='ruokakirja-2-v21-20261223';
+const CACHE='ruokakirja-2-v22-20261223';
 const ROOT=new URL('./',self.registration.scope);
 const assets=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
