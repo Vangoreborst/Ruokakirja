@@ -1,1 +1,29 @@
-const CACHE='ruokakirja-2-v2';const ASSETS=['./','./index.html','./manifest.webmanifest','./icons/icon.svg','./icons/icon-192.png','./icons/icon-512.png'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(res=>{if(res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put(e.request,copy))}return res}).catch(()=>caches.match('./index.html'))))});
+const CACHE='ruokakirja-2-v21-20261223';
+const ROOT=new URL('./',self.registration.scope);
+const assets=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(CACHE);
+ await cache.addAll(assets.map(path=>new Request(new URL(path,ROOT),{cache:'reload'})));
+ await self.skipWaiting();
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ for(const key of await caches.keys())if(key.startsWith('ruokakirja-2-')&&key!==CACHE)await caches.delete(key);
+ await self.clients.claim();
+})()));
+self.addEventListener('fetch',event=>{
+ const req=event.request,u=new URL(req.url);
+ if(req.method!=='GET'||u.origin!==ROOT.origin||!u.pathname.startsWith(ROOT.pathname))return;
+ event.respondWith((async()=>{
+  const cache=await caches.open(CACHE);
+  if(req.mode==='navigate'){
+   try{
+    const res=await fetch(req,{cache:'no-cache'});
+    if(res.ok){await cache.put(new URL('index.html',ROOT),res.clone());return res}
+   }catch{}
+   return await cache.match(new URL('index.html',ROOT))||Response.error();
+  }
+  const cached=await cache.match(req);
+  if(cached)return cached;
+  try{const res=await fetch(req);if(res.ok)await cache.put(req,res.clone());return res}catch{return Response.error()}
+ })());
+});

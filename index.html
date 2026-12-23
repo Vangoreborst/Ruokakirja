@@ -8,17 +8,17 @@
 <meta name="theme-color" content="#2E6B5B">
 <meta name="description" content="Oma reseptikirja ja kokkausapuri – reseptit, ostoslista, kokkausaikajana ja päiväkirja.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+
 <style>
 :root{--bg:#ECEBE6;--sf:#FBFAF7;--ink:#1E2226;--mu:#666B70;--ac:#2E6B5B;--hot:#D9481F;--st:#D99A0B;--ln:#DAD8D0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181A;--sf:#1F2427;--ink:#ECEDEA;--mu:#9AA1A5;--ac:#6FBFA5;--hot:#FF7A4D;--st:#F0B93A;--ln:#2E3438;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#15181A;--sf:#1F2427;--ink:#ECEDEA;--mu:#9AA1A5;--ac:#6FBFA5;--hot:#FF7A4D;--st:#F0B93A;--ln:#2E3438;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
 #v{max-width:640px;margin:0 auto;padding:18px 16px 170px}
-h1{font:800 34px/1.05 "Bricolage Grotesque",Figtree,sans-serif;margin:6px 0 16px;letter-spacing:-.02em}
+h1{font:800 34px/1.05 system-ui,sans-serif;margin:6px 0 16px;letter-spacing:-.02em}
 button,input,select,textarea{font:inherit;color:inherit}
 button{border:1px solid var(--ln);background:var(--sf);border-radius:12px;padding:9px 13px;cursor:pointer}
 button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
@@ -30,7 +30,7 @@ label input,label select,label textarea{margin-top:4px;color:var(--ink);font-siz
 .srch{margin-bottom:14px}
 .em{color:var(--mu);padding:24px 4px}
 .rc{display:flex;gap:12px;align-items:center;background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:10px;margin-bottom:10px;cursor:pointer}
-.rc b{display:block;font:600 17px "Bricolage Grotesque",Figtree,sans-serif}
+.rc b{display:block;font:600 17px system-ui,sans-serif}
 .rc small{display:block;color:var(--mu)}
 .th{width:64px;height:64px;border-radius:14px;background:var(--bg);display:grid;place-items:center;font-size:28px;overflow:hidden;flex:none}
 .th img{width:100%;height:100%;object-fit:cover}
@@ -55,13 +55,13 @@ nav button.on{color:var(--ac);font-weight:600}
 .tk:before{content:"";position:absolute;left:33px;top:48px;bottom:-14px;width:2px;background:var(--ln)}
 .tk:last-child:before{display:none}
 .tm{width:68px;flex:none;text-align:center}
-.tm b{display:block;font:800 22px "Bricolage Grotesque",Figtree,sans-serif;font-variant-numeric:tabular-nums}
+.tm b{display:block;font:800 22px system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .tm small{color:var(--mu);display:block}
 .tm span{font-size:22px}
 .bd{flex:1;min-width:0;background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:12px}
 .tk.on .bd{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot)}
 .tk.dn{opacity:.5}
-.nm{font:600 17px "Bricolage Grotesque",Figtree,sans-serif;border:0;background:none;padding:0 0 4px}
+.nm{font:600 17px system-ui,sans-serif;border:0;background:none;padding:0 0 4px}
 .gr{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .gr label:first-child{grid-column:1/3}
 .ac{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -70,7 +70,7 @@ nav button.on{color:var(--ac);font-weight:600}
 #sh.open{display:block}
 .sp{max-width:640px;margin:0 auto;padding:12px 16px calc(40px + env(safe-area-inset-bottom,0px))}
 .bar{display:flex;justify-content:space-between;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
-.ti{font:800 28px/1.1 "Bricolage Grotesque",Figtree,sans-serif;border:0;background:none;padding:6px 0}
+.ti{font:800 28px/1.1 system-ui,sans-serif;border:0;background:none;padding:6px 0}
 .ph{display:flex;gap:8px;overflow-x:auto;padding:6px 0}
 .ph img{height:120px;border-radius:14px;flex:none}
 .add{flex:none;height:120px;min-width:110px}
@@ -79,16 +79,16 @@ nav button.on{color:var(--ac);font-weight:600}
 .del{margin-top:24px;color:var(--hot);width:100%}
 table{width:100%;border-collapse:collapse;background:var(--sf);border-radius:16px;overflow:hidden}
 td{padding:11px 12px;border-bottom:1px solid var(--ln);vertical-align:top}
-td:nth-child(2){font:800 18px "Bricolage Grotesque",Figtree,sans-serif;white-space:nowrap}
+td:nth-child(2){font:800 18px system-ui,sans-serif;white-space:nowrap}
 td small{display:block;color:var(--mu)}
 #ts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(130px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:30;display:none;max-width:90%}
-h2{font:600 19px "Bricolage Grotesque",Figtree,sans-serif;margin:24px 0 10px}
+h2{font:600 19px system-ui,sans-serif;margin:24px 0 10px}
 .go{width:100%;font-size:18px;padding:16px;border-radius:16px}
 .cc{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:14px;margin-bottom:12px}
 .cc.fin{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot)}
 .ct{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
-.ct b{font:600 19px "Bricolage Grotesque",Figtree,sans-serif}
-.ct span{font:800 24px "Bricolage Grotesque",Figtree,sans-serif}
+.ct b{font:600 19px system-ui,sans-serif}
+.ct span{font:800 24px system-ui,sans-serif}
 .pg{height:8px;background:var(--bg);border-radius:9px;overflow:hidden;margin-bottom:8px}
 .pg i{display:block;height:100%;background:var(--hot)}
 .cc small,.mu{display:block;color:var(--mu)}
@@ -100,10 +100,48 @@ h2{font:600 19px "Bricolage Grotesque",Figtree,sans-serif;margin:24px 0 10px}
 .fs i{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:var(--st);font-style:normal}
 a.wa{display:inline-block;padding:9px 13px;border-radius:12px;background:var(--ac);color:#fff;text-decoration:none}
 .sg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.sg button{padding:7px 12px;border-radius:999px;font-size:15px}
-.ch{display:flex;gap:14px;align-items:center;margin-bottom:10px}.dl{width:124px;height:124px;flex:none}.dl .bg{fill:none;stroke:var(--ln);stroke-width:7}.dl .pgc{fill:none;stroke:var(--hot);stroke-width:7;stroke-linecap:round}.dl line{stroke:var(--mu);stroke-width:2}.dl .hand{stroke:var(--ink);stroke-width:3;stroke-linecap:round}.dl .hub{fill:var(--ink)}.dt{min-width:0;flex:1}.dt b{display:block;font:600 18px "Bricolage Grotesque",Figtree,sans-serif}.dg{display:block;font:800 34px "Bricolage Grotesque",Figtree,sans-serif;font-variant-numeric:tabular-nums}.dt small{display:block;color:var(--mu)}
+.ch{display:flex;gap:14px;align-items:center;margin-bottom:10px}.dl{width:124px;height:124px;flex:none}.dl .bg{fill:none;stroke:var(--ln);stroke-width:7}.dl .pgc{fill:none;stroke:var(--hot);stroke-width:7;stroke-linecap:round}.dl line{stroke:var(--mu);stroke-width:2}.dl .hand{stroke:var(--ink);stroke-width:3;stroke-linecap:round}.dl .hub{fill:var(--ink)}.dt{min-width:0;flex:1}.dt b{display:block;font:600 18px system-ui,sans-serif}.dg{display:block;font:800 34px system-ui,sans-serif;font-variant-numeric:tabular-nums}.dt small{display:block;color:var(--mu)}
 
 .rc{position:relative}.rc:has(.stars){transition:transform .12s}.chips button{white-space:nowrap}nav button{min-width:0}nav button span{font-size:20px}
 input[type=checkbox]{accent-color:var(--ac)}details{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:12px;margin-top:12px}summary{cursor:pointer;font-weight:600}
+/* Ruokakirja 2.1 – mobile-first surfaces and navigation */
+:root{--accent-tint:color-mix(in srgb,var(--ac) 12%,var(--sf));--shadow:0 6px 24px color-mix(in srgb,var(--ink) 7%,transparent);--round:20px}
+html{color-scheme:light}html[data-theme=dark]{color-scheme:dark}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.55}
+#v{max-width:760px;padding:22px 18px 164px}
+h1{font-family:Georgia,serif;font-weight:700;font-size:37px;letter-spacing:-.045em;margin:4px 0 18px;line-height:1.1}
+h2{font-family:inherit;font-weight:750;font-size:19px;letter-spacing:-.025em;margin:24px 0 12px}
+button,input,select,textarea{border-radius:13px}button{min-height:44px;font-weight:600;transition:background .15s,transform .15s}button:active{transform:scale(.985)}
+button.pri{color:var(--on-ac,#fff);background:var(--ac);border-color:var(--ac)}
+[data-theme=dark] button.pri,:root:not([data-theme=light]) button.pri{color:var(--on-ac,#fff)}
+input,select,textarea{min-width:0}input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+label{font-weight:600}small{font-size:12px}
+nav{max-width:760px;margin:auto;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));border:1px solid var(--ln);border-radius:23px;padding:5px;box-shadow:0 5px 25px #0002;gap:3px}
+nav button{min-height:56px;border-radius:16px;font-size:10px;font-weight:600;gap:4px;justify-content:center;line-height:1.15}
+nav button.on{background:var(--accent-tint);color:var(--ac)}
+nav button span{font-size:20px}nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tb{bottom:calc(88px + env(safe-area-inset-bottom,0px));pointer-events:none}#tb button{pointer-events:auto}
+.fab{bottom:calc(94px + env(safe-area-inset-bottom,0px));background:var(--ac);color:var(--on-ac)}
+.cc,.rc,.pt,.bd{border-radius:var(--round);box-shadow:var(--shadow);border-color:var(--ln)}
+.rc{padding:12px;gap:14px}.th{width:76px;height:76px;border-radius:16px;background:var(--accent-tint)}.rc b{font:700 17px/1.3 system-ui,sans-serif}.rc small{line-height:1.35;margin-top:3px}
+.chips{gap:7px}.chips button{font-size:13px;min-height:38px;padding:7px 12px}
+.em{padding:12px 0;line-height:1.55}.mu,.em{color:var(--mu)}
+.sp{max-width:760px;padding:14px 18px 36px}.bar{padding:10px 0}.ti{font:700 29px/1.2 Georgia,serif}
+.brandbar{display:flex;align-items:center;gap:10px;margin-bottom:22px;color:var(--mu);font-size:13px;font-weight:700;letter-spacing:.03em}.brandbar img{width:32px;height:32px;border-radius:10px}.brandbar .version{margin-left:auto;font-size:11px;font-weight:500}
+.hero{background:var(--sf);border:1px solid var(--ln);padding:20px;border-radius:24px;box-shadow:var(--shadow);margin-bottom:20px}.hero h1{margin-bottom:8px}.hero p{margin:0 0 18px;color:var(--mu)}
+.actiongrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actiongrid button{font-size:14px;min-height:54px}.actiongrid button:first-child{grid-column:1/-1}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:24px}.sec-head h2{margin:0 0 10px}.sec-head small{color:var(--mu)}
+.cc{padding:16px}.cc .ch{gap:13px}.dt b{font:750 17px/1.3 system-ui,sans-serif}.dg{font:750 32px/1.3 system-ui,sans-serif;letter-spacing:-.04em}.dl{width:103px;height:103px}.cc .ac>button{flex:1;font-size:13px}.cc .ac>button.pri{flex-basis:100%}.cc .ac>button.danger{color:var(--hot)}
+.planner{background:var(--sf);padding:16px;border:1px solid var(--ln);border-radius:20px}.planner h2{margin:0 0 8px}
+.events{padding:8px 0 0;margin-top:8px}.event{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;position:relative;padding-bottom:15px}.event:not(:last-child):before{content:"";position:absolute;top:21px;bottom:-4px;left:55px;width:2px;background:var(--ln)}.eventclock{font-size:11px;color:var(--mu);font-variant-numeric:tabular-nums;padding-right:10px;position:relative;line-height:1.25}.eventclock strong{display:block;color:var(--ink);font-size:14px}.eventclock:after{content:"";position:absolute;top:5px;right:1px;width:10px;height:10px;border-radius:50%;background:var(--ac);border:2px solid var(--sf);box-shadow:0 0 0 1px var(--ac)}
+.eventbody{border-left:2px solid var(--ln);padding:2px 0 0 12px;overflow-wrap:anywhere;min-width:0}.eventbody b{font-size:14px}.eventbody small{display:block;color:var(--mu)}.eventbody img{display:block;max-height:300px;width:100%;object-fit:contain;object-position:center;background:var(--bg);border-radius:12px;margin:9px 0}.eventbody .quiet{font-size:11px;padding:3px 8px;min-height:32px;margin-top:5px}.eventbuttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px}.eventbuttons button{font-size:12px;min-height:42px}
+.themegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.themechoice{padding:12px;text-align:left;display:flex;flex-direction:column;gap:8px;border:2px solid var(--ln)}.themechoice.selected{border-color:var(--ac);background:var(--accent-tint)}.swatches{display:flex;gap:5px}.swatch{width:25px;height:25px;border:1px solid #8885;border-radius:50%}.themechoice small{color:var(--mu)}
+.backup-actions{display:grid;gap:8px}.backup-actions button{width:100%;text-align:left}.settingscard{padding:16px;border:1px solid var(--ln);border-radius:20px;background:var(--sf);margin-bottom:14px}.settingscard h2{margin:0 0 10px}
+[data-compact=true] #v{padding-left:12px;padding-right:12px}[data-compact=true] .rc{padding:8px;margin-bottom:6px}[data-compact=true] .th{width:54px;height:54px}[data-compact=true] .cc{padding:12px}
+[data-bigtext=true] body{font-size:18px}[data-bigtext=true] button,[data-bigtext=true] input,[data-bigtext=true] textarea,[data-bigtext=true] select{font-size:17px}[data-bigtext=true] nav button{font-size:11px}[data-bigtext=true] label,[data-bigtext=true] small{font-size:14px}
+@media(max-width:360px){#v{padding-left:12px;padding-right:12px}.dl{width:82px;height:82px}.dg{font-size:28px}.ig{grid-template-columns:minmax(0,1fr) 54px 62px 32px;gap:4px}.hero{padding:14px}}
+
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -112,7 +150,10 @@ input[type=checkbox]{accent-color:var(--ac)}details{background:var(--sf);border:
 <div id="tb"></div>
 <div id="ts"></div>
 <input type="file" id="ph" accept="image/*" hidden>
-<nav>
+<input type="file" id="eventCamera" accept="image/*" capture="environment" hidden>
+<input type="file" id="eventGallery" accept="image/*" hidden>
+<input type="file" id="restoreFile" accept=".json,application/json,text/plain" hidden>
+<nav hidden>
 <button data-a="nav" data-v="r"><span>🍽️</span>Reseptit</button>
 <button data-a="nav" data-v="k"><span>🔥</span>Kokkaus</button>
 <button data-a="nav" data-v="t"><span>🌡️</span>Lämpötilat</button>
@@ -147,7 +188,7 @@ const MEAT=[['Kana, rinta','75 °C',''],['Kana, reisi','80–85 °C','pehmenee k
 let S,V='k',O=null,PT=null,NF=null,JE=null,XT=null,cf=null,wl=null,ac;
 let recipeCatFilter='',recipeFavOnly=false,shopSelected=new Set();
 const K='ruokakirja_v1';
-function load(){try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+function load(){const raw=localStorage.getItem(K);if(raw!==null){S=JSON.parse(raw);if(!S||!Array.isArray(S.r))throw new Error('Vanha tietokanta ei ole luettavissa')}
 if(!S||!Array.isArray(S.r)){S={r:SEED.map((x,i)=>({id:uid(),t:x[0],src:x[1],p:x[2],i:x[3],s:x[4],n:x[5],rt:0,ph:[],ts:Date.now()-i})),t:[],tm:[],eat:'18:00',p:4,q:''}}
 S.t=S.t||[];S.tm=S.tm||[]}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Tallennus ei onnistunut, tila voi olla täynnä. Poista kuvia.')}}
@@ -161,7 +202,7 @@ const fr=n=>String(Math.round(n*100)/100).replace('.',',');
 const stars=r=>{r=+r||0;return `<span class="fs"><i style="width:${r*20}%">★★★★★</i>★★★★★</span>${r?' '+fr(r)+'/5':''}`};
 const card=r=>`<div class="rc" data-a="open" data-id="${esc(r.id)}"><div class="th">${r.ph&&r.ph[0]?`<img src="${esc(r.ph[0])}" alt="">`:'🍽️'}</div><div><b>${esc(r.t)}</b><small>${esc(r.src||'')}${r.p?', '+esc(r.p)+' annosta':''}${r.tot?', n. '+esc(r.tot)+' min':''}</small><span class="stars">${stars(r.rt)}</span></div></div>`;
 function list(){const q=(S.q||'').toLowerCase();const L=S.r.filter(r=>(!recipeCatFilter||r.cat===recipeCatFilter)&&(!recipeFavOnly||r.fav)&&(r.t+' '+(r.parts||[]).map(p=>(p.ings||[]).map(i=>i.n).join(' ')+' '+p.text).join(' ')).toLowerCase().includes(q)).sort((a,b)=>(b.fav||0)-(a.fav||0)||(b.rt||0)-(a.rt||0)||b.ts-a.ts);return L.length?L.map(card).join(''):'<p class="em">Ei reseptejä. Lisää uusi plusnapista.</p>'}
-const rView=()=>`<h1>Reseptit</h1><button class="go" data-a="aqnew">✨ Kysy tekoälyltä uutta ruokaa</button><div style="height:8px"></div><button class="go" data-a="imptxt">Tuo resepti tekstistä</button><div style="height:12px"></div><input class="srch" type="search" placeholder="Hae reseptejä" data-g="q" value="${esc(S.q)}"><div class="chips"><button data-a="filtercat" data-cat="">Kaikki</button><button data-a="filtercat" data-cat="Grilli & Kamado">🔥 Grilli</button><button data-a="filtercat" data-cat="Pääruoka">Pääruoat</button><button data-a="filtercat" data-cat="Lisuke">Lisukkeet</button><button data-a="filtercat" data-cat="Kastike">Kastikkeet</button><button data-a="filterfav">★ Suosikit</button></div><div id="lst">${list()}</div><button class="fab" data-a="new" aria-label="Uusi resepti">+</button>`;
+const rView=()=>`<h1>Reseptit</h1><div class="actiongrid" style="margin-bottom:16px"><button class="pri" data-a="new">＋ Uusi resepti</button><button data-a="imptxt">Tuo resepti tekstistä</button><button data-a="aqnew">Kysy tekoälyltä</button></div><input class="srch" type="search" placeholder="Hae reseptejä" data-g="q" value="${esc(S.q)}"><div class="chips"><button class="${!recipeCatFilter&&!recipeFavOnly?'pri':''}" data-a="filtercat" data-cat="">Kaikki</button><button class="${recipeCatFilter==='Grilli & Kamado'?'pri':''}" data-a="filtercat" data-cat="Grilli & Kamado">🔥 Grilli</button><button class="${recipeCatFilter==='Pääruoka'?'pri':''}" data-a="filtercat" data-cat="Pääruoka">Pääruoat</button><button class="${recipeCatFilter==='Lisuke'?'pri':''}" data-a="filtercat" data-cat="Lisuke">Lisukkeet</button><button class="${recipeCatFilter==='Kastike'?'pri':''}" data-a="filtercat" data-cat="Kastike">Kastikkeet</button><button class="${recipeFavOnly?'pri':''}" data-a="filterfav">★ Suosikit</button></div><div id="lst">${list()}</div>`;
 function tk(t,E){const st=E-t.off,n=nowMin(),on=!t.done&&n>=st&&n<st+t.dur;const d=`data-k="t" data-id="${t.id}"`;
 return `<div class="tk${t.done?' dn':''}${on?' on':''}"><div class="tm"><b>${mm(st)}</b><small>${t.dur} min</small><span>${TI[t.tool]||'🔧'}</span></div><div class="bd">
 <input class="nm" ${d} data-f="name" value="${esc(t.name)}">
@@ -218,14 +259,14 @@ wl:async()=>{try{if(wl){await wl.release();wl=null}else{wl=await navigator.wakeL
 imp:()=>{try{const j=JSON.parse($('#bk').value);if(!Array.isArray(j.r))throw 0;S=j;load2();save();render();toast('Ladattu')}catch(e){toast('Teksti ei ole kelvollinen varmuuskopio')}}
 };
 function load2(){S.t=S.t||[];S.j=S.j||[];S.rm=S.rm||[];S.r.forEach(mig);S.tm=S.tm||[];S.eat=S.eat||'18:00';S.p=S.p||4}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a]&&(S||b.dataset.a==='reload')&&!restoring)A[b.dataset.a](b.dataset)});
 document.addEventListener('input',e=>{if(e.target.dataset.g==='q'){S.q=e.target.value;$('#lst').innerHTML=list()}});
 document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
 if(d.g&&d.g!=='q'){S[d.g]=d.g==='p'?Math.max(1,+el.value||1):el.value;save();render();return}
 if(d.k==='r'){const r=cur();if(r){r[d.f]=d.f==='p'?+el.value||0:el.value;save()}}
 if(d.k==='t'){const t=S.t.find(x=>x.id===d.id);if(t){t[d.f]=d.f==='off'||d.f==='dur'?Math.max(0,+el.value||0):el.value;save();render()}}
-if(el.id==='ph'&&el.files[0]){shrink(el.files[0]).then(u=>{const r=PT||cur();(r.ph=r.ph||[]).push(u);save();sheet()}).catch(()=>toast('Kuvaa ei voitu lisätä'));el.value=''}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();if(V==='k'&&!O)render()}});
+if(el.id==='ph'&&el.files[0]){const r=PT||cur();shrink(el.files[0]).then(u=>{if(!r)return;(r.ph=r.ph||[]).push(u);save();sheet()}).catch(()=>toast('Kuvaa ei voitu lisätä'));el.value=''}});
+document.addEventListener('visibilitychange',()=>{if(S&&!document.hidden&&!restoring){tick();if(V==='k'&&!O&&!NF&&!JE&&!eventDraft)render()}});
 SEED.push(
 ['Nyhtöpossu (kamado)','Ruokakirja',8,'1,5–2 kg porsaan lapaa tai kassleria\n2 rkl ruokosokeria\n1 rkl suolaa\n1 rkl paprikajauhetta\n1 tl valkosipulijauhetta\n1 tl mustapippuria\nSinappia pintaan\nSavupuuta (omena tai hikkori)','1. Sivele liha ohuesti sinapilla, hiero mausteseos pintaan ja anna olla vähintään 1 h (mieluiten yön yli).\n2. Vakauta kamado 120–130 °C epäsuoralle, lisää savupuu.\n3. Liha grilliin, kunnes sisälämpö on 93–95 °C (noin 5–8 h). Folioi, jos pinta tummuu liikaa.\n4. Lepo folioituna ja pyyhkeessä 45–60 min.\n5. Revi haarukoilla ja sekoita liemeen tai BBQ-kastikkeeseen.','Ajat ovat ohjeellisia, lihan koko ratkaisee.'],
 ['BBQ-kastike (perus)','Ruokakirja',8,'2 dl ketsuppia\n0,5 dl ruskeaa sokeria\n0,5 dl omenaviinietikkaa\n1 rkl sinappia\n1 rkl worcestershirekastiketta\n1 tl savupaprikaa\n1 tl valkosipulijauhetta\nSuolaa ja pippuria','1. Sekoita kaikki kattilassa.\n2. Hauduta miedolla 20–30 min, sekoita välillä.\n3. Maista ja säädä makeutta ja happamuutta.','Sopii nyhtöpossulle.'],
@@ -238,7 +279,7 @@ SEED.push(
 ['Hampuri- ja caesarkastike','Suvi',4,'Hampurilaiskastike: 1–2 dl majoneesia, pari rkl ketsuppia, 1 rkl sinappia, tuore chili, valkosipulijauhetta, suolaa, pippuria\nCaesarkastike: 2 valkosipulinkynttä, ½ sitruunan mehu, 1 dl majoneesia, mustapippuria, hitunen sinappia','Sekoita kummankin kastikkeen ainekset keskenään.',''],
 ['Kanakastike','Suvi',3,'480 g kanan sisäfileetä\nSipuli\nPaprika\n1 prk mustapippuriruokakermaa\nKoskenlaskija juoksevaa, muutama rkl','1. Paista sipulit ja paprika voissa tai öljyssä.\n2. Lisää kana ja paista kypsäksi.\n3. Lisää ruokakerma ja Koskenlaskija, hauduta kannen alla 5 min.','Kerman tilalle voi kokeilla kookosmaitoa.']);
 const mkR=(x,i)=>({id:uid(),t:x[0],src:x[1],p:x[2],i:x[3],s:x[4],n:x[5],rt:0,ph:[],ts:Date.now()-i});
-function load3(){load2();SEED.forEach((x,i)=>{if(!S.r.some(r=>r.t===x[0])&&!S.rm.includes(x[0]))S.r.push(mig(mkR(x,i)))});save()}
+function load3(){load2();SEED.forEach((x,i)=>{if(!S.r.some(r=>r.t===x[0])&&!S.rm.includes(x[0]))S.r.push(mig(mkR(x,i)))})}
 function nav(){$('nav').innerHTML=[['k','🔥','Kokkaus'],['r','📖','Reseptit'],['s','🛒','Ostokset'],['j','📓','Päiväkirja'],['m','⚙️','Asetukset']].map(a=>`<button data-a="nav" data-v="${a[0]}"><span>${a[1]}</span>${a[2]}</button>`).join('')}
 const jcur=()=>S.j.find(x=>x.id===JE);
 const clk=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())};
@@ -250,7 +291,7 @@ return `<div class="cc${fin?' fin':''}"><div class="ct"><b>${TI[x.tool]||'🔧'}
 function kView(){const L=[...S.t].sort((a,b)=>b.off-a.off),E=eatMin();
 return `<h1>Laita ruokaa</h1><button class="pri go" data-a="nfnew">+ Aloita uusi kokkaus</button>`+(S.tm.length?`<h2>Käynnissä</h2>${S.tm.map(cookCard).join('')}<p class="em">Ajastin laskee kellonajasta, joten näytön ei tarvitse olla päällä. Ääni soi vain kun sovellus on auki, joten pitkissä grillauksissa laita lisäksi puhelimen oma hälytys valmistumisajalle.</p>`:'')+
 `<h2>Aikajana ateriaa varten</h2><div class="ctl"><label>Syöntiaika<input type="time" data-g="eat" value="${esc(S.eat)}"></label><label>Annoksia<input type="number" min="1" inputmode="numeric" data-g="p" value="${esc(S.p)}"></label></div><div class="chips">${PRE.map((p,i)=>`<button data-a="pre" data-n="${i}">+ ${esc(p.n)}</button>`).join('')}<button data-a="own">+ Oma vaihe</button></div><div class="tl">${L.length?L.map(t=>tk(t,E)).join(''):'<p class="em">Lisää ruoka yltä. Vaiheet järjestyvät syöntiajan mukaan, ja kaikkia aikoja voi muuttaa.</p>'}</div>${S.t.length?'<button class="ghost" data-a="clr">Tyhjennä suunnitelma</button>':''}`}
-const jView=()=>'<h1>Päiväkirja</h1><button class="pri go" data-a="jnew">+ Lisää aiempi kokkaus</button><div style="height:14px"></div>'+(S.j.length?[...S.j].sort((a,b)=>b.d-a.d).map(e=>`<div class="rc" data-a="jopen" data-id="${e.id}"><div class="th">${e.ph&&e.ph[0]?`<img src="${esc(e.ph[0])}" alt="">`:'🍖'}</div><div><b>${esc(e.t)}</b><small>${new Date(e.d).toLocaleDateString('fi-FI')}, ${esc(e.tool||'')}</small><span class="stars">${stars(e.rt)}</span></div></div>`).join(''):'<p class="em">Täällä näkyvät kokatut ruoat. Paina kokkauksessa Valmis, niin ruoka tallentuu tänne arvosteltavaksi.</p>');
+const jView=()=>'<h1>Päiväkirja</h1><button class="pri go" data-a="jnew">+ Lisää aiempi kokkaus</button><div style="height:14px"></div>'+(S.j.length?[...S.j].sort((a,b)=>b.d-a.d).map(e=>`<div class="rc" data-a="jopen" data-id="${e.id}"><div class="th">${(e.ph?.[0]||e.events?.find(x=>x.photo)?.photo)?`<img src="${esc(e.ph?.[0]||e.events.find(x=>x.photo).photo)}" alt="">`:'🍖'}</div><div><b>${esc(e.t)}</b><small>${new Date(e.d).toLocaleDateString('fi-FI')}, ${esc(e.tool||'')}</small><span class="stars">${stars(e.rt)}</span></div></div>`).join(''):'<p class="em">Täällä näkyvät kokatut ruoat. Paina kokkauksessa Valmis, niin ruoka tallentuu tänne arvosteltavaksi.</p>');
 function mView(){return `<h1>Apuja</h1>${themeUI()}<h2>Lihojen lämpötilat</h2><table>${MEAT.map(r=>`<tr><td>${r[0]}<small>${r[2]}</small></td><td>${r[1]}</td></tr>`).join('')}</table><p class="em">Ohjearvoja. Tarkista aina pakkauksen ohje ja käytä lihalämpömittaria.</p><h2>Reseptien jakaminen</h2><p class="em">Jaa resepti sen omalta sivulta. Vastaanottaja kopioi WhatsApp-viestin ja valitsee Reseptit-näkymästä Tuo resepti tekstistä. Jakaminen ei vaadi kirjautumista eikä verkkoyhteyttä.</p><h2>Varmuuskopio</h2><label>Kopioi koko reseptikirja talteen tai liitä toisen laitteen varmuuskopio tähän ja paina Lataa.<textarea id="bk" rows="6">${esc(JSON.stringify(S))}</textarea></label><div class="ac"><button data-a="cpbk">Kopioi varmuuskopio</button><button class="pri" data-a="imp">Lataa tekstistä</button></div><p class="em">Ruokakirja tallentaa tiedot tähän puhelimeen. Varmuuskopio kannattaa tallentaa esimerkiksi Google Driveen. Yksittäiset reseptit voi jakaa WhatsAppissa ilman pilvipalvelua.</p></div>`}
 function shoppingView(){const chosen=S.r.filter(r=>shopSelected.has(r.id));const raw=[];chosen.forEach(r=>(r.parts||[]).forEach(p=>(p.ings||[]).forEach(g=>{if(g.n)raw.push({n:g.n.trim(),a:g.a||'',u:g.u||'',r:r.t})})));const grouped=new Map();raw.forEach(x=>{const k=x.n.toLocaleLowerCase('fi')+'|'+x.u;const z=grouped.get(k);if(!z)grouped.set(k,{...x,recipes:[x.r],numeric:/^\d+(?:[.,]\d+)?$/.test(String(x.a).trim())});else{z.recipes.push(x.r);if(z.numeric&&/^\d+(?:[.,]\d+)?$/.test(String(x.a).trim()))z.a=String(Math.round((Number(String(z.a).replace(',','.'))+Number(String(x.a).replace(',','.')))*100)/100).replace('.',',');else{z.numeric=false;z.a=[z.a,x.a].filter(Boolean).join(' + ')}}});const items=[...grouped.values()];return `<h1>Ostoslista</h1><p class="em">Valitse reseptit, niin ainekset kootaan yhteen. Määrät näytetään resepteittäin, eikä eri yksiköitä yhdistetä arvaamalla.</p><div class="chips"><button data-a="shopall">Valitse kaikki</button><button data-a="shopnone">Tyhjennä valinta</button></div>${S.r.map(r=>`<label style="display:flex;gap:10px;align-items:center;background:var(--sf);padding:10px;border-radius:12px;margin:6px 0"><input style="width:auto" type="checkbox" data-a="shopcheck" data-id="${r.id}" ${shopSelected.has(r.id)?'checked':''}>${esc(r.t)}</label>`).join('')}<h2>Ainekset (${items.length})</h2>${items.length?`<div class="cc">${items.map(x=>`<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" style="width:auto">${esc(x.n)} <b>${esc([x.a,x.u].filter(Boolean).join(' '))}</b><small class="mu">${esc((x.recipes||[x.r]).filter((v,i,a)=>a.indexOf(v)===i).join(', '))}</small></label>`).join('')}</div><button class="pri go" data-a="shopcopy">Kopioi ostoslista</button>`:'<p class="em">Valitse ensin reseptejä.</p>'}`}
 function render(){$('#v').innerHTML={r:rView,k:kView,j:jView,m:mView,s:shoppingView}[V]();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===V))}
@@ -418,9 +459,9 @@ cpbk:async()=>{toast((await cp(JSON.stringify(S)))?'Varmuuskopio kopioitu':'Kopi
 imptxt:()=>{XT={imp:1,h:'Tuo resepti tekstistä',p:'Liitä tähän Ruokakirjasta jaettu resepti.',v:''};sheet()},
 doimp:()=>{const r=parse($('#xt').value);if(!r)return toast('Tekstistä ei löytynyt reseptiä');S.r.push(r);save();XT=null;O=r.id;sheet();toast('Resepti tuotu')}
 });
-try{navigator.storage.persist()}catch(e){}
+
 let AQ=null,sgEl;
-const PAL=[['Rosmariini','ECEBE6,FBFAF7,1E2226,666B70,2E6B5B,D9481F,D99A0B,DAD8D0','15181A,1F2427,ECEDEA,9AA1A5,6FBFA5,FF7A4D,F0B93A,2E3438'],['Hiili','F1ECE6,FFFBF6,25201C,6E655D,B83A1B,E2551F,D9920B,E3DAD0','17130F,231D18,F2EAE2,A29789,FF8A5B,FF6A3D,F2B84B,3A312A'],['Meri','E7EEF1,F8FBFC,18242B,60717A,1F6F8B,E0663B,D6A210,D0DEE4','0F1A20,17252D,E6EFF2,8FA6B0,5CB6D3,FF8A5C,F0C04A,26404B'],['Luumu','EEE9F0,FBF9FC,251E2B,6F6577,7A3E8E,D9482F,D49A12,DDD3E2','17121C,221A29,EFE9F3,A596AE,C58BDB,FF7D5C,F2BE4B,382C42']];
+const PAL=[['Rosmariini','ECEBE6,FBFAF7,1E2226,666B70,2E6B5B,D9481F,D99A0B,DAD8D0','15181A,1F2427,ECEDEA,9AA1A5,6FBFA5,FF7A4D,F0B93A,2E3438'],['Hiili','F1ECE6,FFFBF6,25201C,6E655D,B83A1B,E2551F,D9920B,E3DAD0','17130F,231D18,F2EAE2,A29789,FF8A5B,FF6A3D,F2B84B,3A312A'],['Meri','E7EEF1,F8FBFC,18242B,60717A,1F6F8B,E0663B,D6A210,D0DEE4','0F1A20,17252D,E6EFF2,8FA6B0,5CB6D3,FF8A5C,F0C04A,26404B'],['Luumu','EEE9F0,FBF9FC,251E2B,6F6577,7A3E8E,D9482F,D49A12,DDD3E2','17121C,221A29,EFE9F3,A596AE,C58BDB,FF7D5C,F2BE4B,382C42'],['Sammal','E7EDE3,F9FBF7,253021,5A6755,486B3D,B85330,AD7D19,D4DECD','142017,202D22,E7F0E4,A9B8A3,9AC18A,F18B62,E9C76E,354639'],['Savi','F3E9DF,FFF9F2,30251E,75675B,A04E30,C04D30,B5811D,E4D4C5','1C1713,2D221C,F4E9DC,B5A18D,D58B62,FA8056,E9BD69,44362B'],['Hiili & kupari','EFECE7,FFFCF7,242726,645E59,8D4F36,C05231,B17C25,DFD8CF','101514,1C2320,F7EDE4,A9AEA7,E3A47C,FF8250,EBBA65,36413B'],['Jää','E8EFF5,F9FCFF,1D2935,65798A,376D96,C55130,B8902D,D2DFEA','111B25,1D2A36,E8F1F7,A0B5C5,75B0D5,FF916D,F2C66E,304354']];
 function applyTheme(){S.th=S.th||{m:'auto',p:0};const dk=S.th.m==='dark'||(S.th.m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches),c=PAL[S.th.p||0][dk?2:1].split(','),R=document.documentElement;['bg','sf','ink','mu','ac','hot','st','ln'].forEach((k,i)=>R.style.setProperty('--'+k,'#'+c[i]));R.dataset.theme=dk?'dark':'light'}
 const themeUI=()=>`<h2>Ulkoasu</h2><div class="chips">${[['auto','Auto'],['light','Vaalea'],['dark','Tumma']].map(a=>`<button class="${S.th.m===a[0]?'pri':''}" data-a="thm" data-m="${a[0]}">${a[1]}</button>`).join('')}</div><div class="chips">${PAL.map((p,i)=>`<button class="${S.th.p===i?'pri':''}" data-a="pal" data-n="${i}">${p[0]}</button>`).join('')}</div>`;
 const cs=(x,n)=>{const st=x.start||n,el=Math.max(0,Math.round((n-st)/1000));if(!x.end)return{el,fin:0,pc:(el%3600)/3600,main:fmt(el),sub:'Kulunut aika, alkoi klo '+clk(st)};const tot=Math.round((x.end-st)/1000),rem=Math.round((x.end-n)/1000),fin=rem<=0;return{el,fin,pc:Math.min(1,el/(tot||1)),main:fin?'+'+fmt(-rem):fmt(rem),sub:(fin?'Arvio täynnä, kulunut ':'Jäljellä, kulunut ')+fmt(el)+', arvio valmis klo '+clk(x.end)}};
@@ -462,11 +503,188 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset;if(d.n==='
 // --- Ruokakirja: paikallinen offline-PWA, ostoslista ja luokittelu ---
 A.filtercat=d=>{recipeCatFilter=d.cat||'';recipeFavOnly=false;render()};A.filterfav=()=>{recipeFavOnly=!recipeFavOnly;recipeCatFilter='';render()};
 A.shopcheck=d=>{if(shopSelected.has(d.id))shopSelected.delete(d.id);else shopSelected.add(d.id);render()};A.shopall=()=>{shopSelected=new Set(S.r.map(r=>r.id));render()};A.shopnone=()=>{shopSelected.clear();render()};A.shopcopy=async()=>{const lines=[];S.r.filter(r=>shopSelected.has(r.id)).forEach(r=>(r.parts||[]).forEach(p=>(p.ings||[]).forEach(g=>{if(g.n)lines.push('- '+g.n+' '+[g.a,g.u].filter(Boolean).join(' ')+' ('+r.t+')')})));(await cp('Ostoslista\n'+lines.join('\n')))?toast('Ostoslista kopioitu'):toast('Kopiointi ei onnistunut')};
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+// Ruokakirja 2.1 – offline-first shared state, cook timeline and backups
+const VERSION='2.1.0';
+let db=null, persistChain=Promise.resolve(), restoring=false, eventDraft=null, photoBusy=false;
+const DBNAME='ruokakirja_local_v2';
+function openBook(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(DBNAME,1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('book');
+  req.onsuccess=()=>{db=req.result;db.onversionchange=()=>db.close();resolve(db)};
+  req.onerror=()=>reject(req.error);req.onblocked=()=>reject(new Error('Tietokanta on käytössä toisessa ikkunassa'));
+ });
+}
+function readBook(){return new Promise((resolve,reject)=>{const tx=db.transaction('book','readonly'),req=tx.objectStore('book').get('current');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+function writeBook(value){return new Promise((resolve,reject)=>{const tx=db.transaction('book','readwrite');tx.objectStore('book').put(value,'current');tx.oncomplete=()=>resolve();tx.onabort=tx.onerror=()=>reject(tx.error||new Error('Tallennus epäonnistui'))})}
+function save(){
+ // The transaction captures a snapshot now, not a mutable reference to later state.
+ const snap=structuredClone(S);
+ if(!db){try{localStorage.setItem(K,JSON.stringify(snap));return Promise.resolve(true)}catch(e){toast('Tallennustila ei riitä. Ota heti varmuuskopio.');return Promise.resolve(false)}}
+ const work=persistChain.catch(()=>{}).then(()=>writeBook(snap));
+ persistChain=work;
+ return work.then(()=>true,e=>{console.error(e);toast('Tallennus epäonnistui. Ota heti varmuuskopio.');return false});
+}
+function normaliseBook(){
+ load2();S.th=S.th&&typeof S.th==='object'?S.th:{m:'auto',p:0};
+ S.th.p=Number.isInteger(+S.th.p)&&PAL[+S.th.p]?+S.th.p:0;
+ if(!['auto','light','dark'].includes(S.th.m))S.th.m='auto';
+ S.r.forEach(r=>{r.ph=Array.isArray(r.ph)?r.ph:[];r.fav=!!r.fav;r.cat=r.cat||''});
+ S.j.forEach(e=>{e.ph=Array.isArray(e.ph)?e.ph:[];e.events=Array.isArray(e.events)?e.events:[]});
+ S.tm.forEach(x=>{
+  x.start=Number.isFinite(+x.start)&&+x.start>0?+x.start:Date.now();
+  x.events=Array.isArray(x.events)?x.events:[];if(!x.events.length)x.events.push({id:uid(),at:x.start,title:'Kokkaus aloitettu',photo:''});
+ });
+}
+function brand(){return `<div class="brandbar"><img src="./icon.svg" alt=""><span>Ruokakirja</span><span class="version">v ${VERSION}</span></div>`}
+const paths={
+ k:'<path d="M12 2c1 5-4 6-4 11 0 2 2 3 4 3-1-3 1-4 3-6 3 2 4 4 4 6a7 7 0 0 1-14 0c0-6 5-9 7-14z"/>',
+ r:'<path d="M12 5c-3-3-7-3-10-2v16c4-1 7 0 10 2 3-2 6-3 10-2V3c-3-1-7-1-10 2zM12 5v16"/>',
+ s:'<path d="M3 3h2l2 13h12l2-9H6"/><circle cx="9" cy="21" r="1"/><circle cx="18" cy="21" r="1"/>',
+ j:'<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4M3 12h4M3 17h4M10 8h6M10 12h6"/>',
+ m:'<circle cx="12" cy="12" r="3"/><path d="m9 3-.8 2.5L5.5 6 3 9l1.5 3L3 15l2.5 3 2.7.5L9 21h6l.8-2.5 2.7-.5 2.5-3-1.5-3L21 9l-2.5-3-2.7-.5L15 3z"/>'
+};
+function nav(){$('nav').innerHTML=[['k','Kokkaus'],['r','Reseptit'],['s','Ostokset'],['j','Päiväkirja'],['m','Asetukset']].map(([v,n])=>`<button data-a="nav" data-v="${v}"><svg viewBox="0 0 24 24" aria-hidden="true">${paths[v]}</svg>${n}</button>`).join('')}
+function render(){const f={r:rView,k:kView,j:jView,m:mView,s:shoppingView}[V]||kView;$('#v').innerHTML=brand()+f();document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',b.dataset.v===V);b.setAttribute('aria-current',b.dataset.v===V?'page':'false')});if(V==='k')liveDial(Date.now())}
+function setMode(){
+ const R=document.documentElement;
+ const dark=S.th.m==='dark'||(S.th.m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+ const c=PAL[S.th.p||0][dark?2:1].split(',');
+ ['bg','sf','ink','mu','ac','hot','st','ln'].forEach((k,i)=>R.style.setProperty('--'+k,'#'+c[i]));
+ // WCAG contrast against the selected accent; pick white/near-black.
+ const l=c[4].match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+ R.style.setProperty('--on-ac',l>.179?'#101710':'#FFFFFF');
+ R.dataset.theme=dark?'dark':'light';R.dataset.compact=!!S.th.compact;R.dataset.bigtext=!!S.th.bigtext;
+ document.querySelector('meta[name=theme-color]').setAttribute('content','#'+c[0]);
+}
+function applyTheme(){setMode()}
+function themes(){
+ const dark=document.documentElement.dataset.theme==='dark';
+ return `<div class="settingscard"><h2>Ulkoasu</h2><div class="chips">${[['auto','Järjestelmä'],['light','Vaalea'],['dark','Tumma']].map(([m,n])=>`<button aria-pressed="${S.th.m===m}" class="${S.th.m===m?'pri':''}" data-a="thm" data-m="${m}">${n}</button>`).join('')}</div>
+ <div class="themegrid">${PAL.map((p,i)=>{const c=p[dark?2:1].split(',');return `<button class="themechoice ${S.th.p===i?'selected':''}" aria-pressed="${S.th.p===i}" data-a="pal" data-n="${i}"><span>${esc(p[0])}${S.th.p===i?' ✓':''}</span><span class="swatches">${[c[0],c[1],c[4],c[5]].map(x=>`<i class="swatch" style="background:#${x}"></i>`).join('')}</span></button>`}).join('')}</div>
+ <div class="chips"><button class="${S.th.compact?'pri':''}" data-a="compact">Tiiviimpi näkymä</button><button class="${S.th.bigtext?'pri':''}" data-a="bigtext">Suurempi teksti</button></div></div>`;
+}
+A.compact=()=>{S.th.compact=!S.th.compact;applyTheme();save();render()};
+A.bigtext=()=>{S.th.bigtext=!S.th.bigtext;applyTheme();save();render()};
+const duration=ms=>{const m=Math.max(0,Math.floor(ms/60000)),h=Math.floor(m/60);return h?h+' h '+m%60+' min':m+' min'};
+function makeEvent(title,at=Date.now(),photo=''){return {id:uid(),at,title,photo}}
+function eventsHtml(events,start,owner,editable=true){
+ const sorted=[...(events||[])].sort((a,b)=>a.at-b.at);
+ return `<div class="events">${sorted.map((e,i)=>{const prev=sorted[i-1];const date=new Date(e.at);return `<div class="event"><div class="eventclock"><strong>${clk(e.at)}</strong>${date.toLocaleDateString('fi-FI',{day:'numeric',month:'numeric'})}</div><div class="eventbody"><b>${esc(e.title)}</b><small>+${duration(e.at-start)} alusta${prev?' · '+duration(e.at-prev.at)+' edellisestä':''}</small>${e.photo?`<img loading="lazy" src="${esc(e.photo)}" alt="Kokkausmerkinnän kuva">`:''}${editable?`<button class="quiet" data-a="editEvent" data-owner="${esc(owner)}" data-id="${esc(e.id)}">Muokkaa</button> <button class="quiet danger" data-a="delEvent" data-owner="${esc(owner)}" data-id="${esc(e.id)}">Poista</button>`:''}</div></div>`}).join('')||'<small class="mu">Ei vielä merkintöjä.</small>'}</div>`;
+}
+function getOwner(owner){const [kind,id]=owner.split(':');return (kind==='j'?S.j:S.tm).find(x=>x.id===id)}
+function showEvents(x,owner,st){return `<h2>Kokkausaikajana</h2>${eventsHtml(x.events,st,owner)}<div class="eventbuttons"><button data-a="eventnew" data-owner="${owner}">＋ Merkintä</button><button data-a="eventcamera" data-owner="${owner}">📷 Kuva</button></div>`}
+function cookCard(x){
+ const n=x.stopped||Date.now(),s=cs(x,n),id=esc(x.id),owner='t:'+id;
+ const stopped=!!x.stopped;
+ return `<div class="cc${!stopped&&s.fin?' fin':''}" id="cc-${id}"><div class="ch"><svg class="dl" viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"/><circle class="pgc" id="rg-${id}" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="${276.5*(1-s.pc)}" transform="rotate(-90 50 50)"/>${TK}<line class="hand" id="hd-${id}" x1="50" y1="50" x2="50" y2="18" transform="rotate(${s.pc*360} 50 50)"/><circle class="hub" cx="50" cy="50" r="3.5"/></svg><div class="dt"><b>${TI[x.tool]||'🍳'} ${esc(x.name)}</b><span class="dg" id="dg-${id}">${stopped?fmt(s.el):s.main}</span><small id="el-${id}">${stopped?'Peruttu · kulunut '+fmt(s.el):s.sub}</small></div></div>
+ <small>${x.temp?'Lämpö '+esc(x.temp)+'. ':''}${x.core?'Tavoite '+esc(x.core)+'. ':''}${x.spice?'Mausteet: '+esc(x.spice):''}</small>
+ <div class="ac"><button class="pri" data-a="cdone" data-id="${id}">Valmis · tallenna päiväkirjaan</button>${!stopped&&x.end?`<button data-a="cplus" data-id="${id}">+10 min</button>`:''}${x.rid&&S.r.some(r=>r.id===x.rid)?`<button data-a="open" data-id="${esc(x.rid)}">Resepti</button>`:''}${!stopped?`<button data-a="cancelTimer" data-id="${id}">Peru kello</button>`:''}<button class="danger" data-a="tdel" data-id="${id}">Poista</button></div>
+ <div class="eventbuttons"><button data-a="eventcamera" data-owner="${owner}">📷 Ota kuva</button><button data-a="eventgallery" data-owner="${owner}">▧ Lisää kuva</button><button data-a="eventnew" data-owner="${owner}">＋ Merkintä</button></div>
+ ${eventsHtml(x.events,x.start,owner)}
+ </div>`;
+}
+function kView(){
+ const L=[...S.t].sort((a,b)=>b.off-a.off),running=S.tm.filter(t=>!t.stopped),stopped=S.tm.filter(t=>t.stopped);
+ return `<div class="hero"><h1>Kokkaus</h1><p>Seuraa valmistumista, ota kuvia ja kirjaa grillauksen vaiheet.</p><div class="actiongrid"><button class="pri" data-a="recipepick">＋ Lisää ruoka resepteistä</button><button data-a="nfnew">＋ Oma ruoka / ajastin</button><button data-a="wl">${wl?'✓ Näyttö päällä':'Pidä näyttö päällä'}</button></div></div>
+ <div class="sec-head"><h2>Käynnissä</h2><small>${running.length} ruokaa</small></div>${running.length?running.map(cookCard).join(''):'<p class="em">Valitse resepti tai aloita oma ruoka. Aikajana alkaa, kun aloitat kokkauksen.</p>'}
+ ${stopped.length?`<h2>Perutut ajastimet</h2>${stopped.map(cookCard).join('')}`:''}
+ <div class="planner"><h2>Aterian suunnitelma</h2><div class="ctl"><label>Syöntiaika<input type="time" data-g="eat" value="${esc(S.eat)}"></label><label>Annoksia<input type="number" min="1" inputmode="numeric" data-g="p" value="${esc(S.p)}"></label></div><div class="chips"><button data-a="planpick">＋ Lisää ruoka resepteistä</button><button data-a="own">＋ Oma vaihe</button></div><div class="tl">${L.length?L.map(t=>tk(t,eatMin())).join(''):'<small class="mu">Suunnittele usean ruoan aloitusajat samaa syöntiaikaa varten.</small>'}</div>${L.length?'<button class="ghost" data-a="clr">Tyhjennä suunnitelma</button>':''}</div>
+ <p class="em">Ajastin säilyttää aloitusajan, vaikka näyttö olisi pois päältä. Taustahälytystä ei voida taata; käytä tarvittaessa myös puhelimen omaa hälytystä.</p>`;
+}
+function pickRecipe(plan=false){
+ if(!S.r.length){toast('Lisää ensin resepti reseptikirjaan');return}
+ eventDraft={kind:'pick',plan};sheet();
+}
+A.recipepick=()=>pickRecipe(false);A.planpick=()=>pickRecipe(true);
+A.chooseRecipe=d=>{
+ const r=S.r.find(x=>x.id===d.id);if(!r)return;
+ const plan=eventDraft?.plan;eventDraft=null;
+ if(plan){r.parts.forEach(p=>{const m=Math.max(0,+p.min||+r.tot||30);S.t.push(T(r.t+(p.name?': '+p.name:''),m,m,TOOLS.includes(p.where)?p.where:'Levy',p.temp||'',p.core||'',(p.text||'').slice(0,300),r.id,''))});save();sheet();render();toast('Lisätty aterian suunnitelmaan');return}
+ const q=r.parts[0]||{},m=Math.max(0,+r.tot||+q.min||0);
+ NF={t:r.t,rid:r.id,tool:TOOLS.includes(q.where)?q.where:((r.cat||'').includes('Kamado')?'Kamado':'Levy'),temp:q.temp||'',core:q.core||'',spice:'',h:Math.floor(m/60),m:m%60,note:''};sheet();
+};
+A.nfnew=()=>{NF={t:'',tool:'Kamado',temp:'',core:'',spice:'',h:0,m:0,note:''};sheet()};
+A.nfgo=()=>{const f=NF;if(!f?.t?.trim())return toast('Kirjoita ensin ruoan nimi');const m=Math.max(0,(+f.h||0)*60+(+f.m||0)),n=Date.now();try{ac=ac||new AudioContext();ac.resume()}catch(e){}
+ S.tm.push({id:uid(),name:f.t.trim(),tool:f.tool,temp:f.temp,core:f.core,spice:f.spice,note:f.note,rid:f.rid,start:n,end:m?n+m*60000:0,events:[makeEvent('Kokkaus aloitettu',n)]});save();NF=null;sheet();render();tick();
+};
+A.tmr=d=>{const t=S.t.find(x=>x.id===d.id);if(!t)return;const n=Date.now();try{ac=ac||new AudioContext();ac.resume()}catch(e){}S.tm.push({id:uid(),name:t.name,tool:t.tool,temp:t.temp,core:t.core,spice:t.spice,note:t.note,rid:t.rid,start:n,end:+t.dur>0?n+t.dur*60000:0,events:[makeEvent('Kokkaus aloitettu',n)]});save();render();tick()};
+A.cancelTimer=d=>{const x=S.tm.find(t=>t.id===d.id);if(!x||!confirm('Perutaanko tämän ruoan ajastin? Aikajana säilyy, kunnes poistat tai tallennat sen päiväkirjaan.'))return;x.stopped=Date.now();x.events.push(makeEvent('Ajastin peruttu',x.stopped));save();render();tick()};
+A.tdel=d=>{const x=S.tm.find(t=>t.id===d.id);if(!x||!confirm('Poistetaanko ajastin ja siihen liitetyt kuvat ja merkinnät?'))return;S.tm=S.tm.filter(t=>t!==x);save();render();tick();toast('Ajastin poistettu')};
+A.cdone=d=>{const x=S.tm.find(t=>t.id===d.id);if(!x)return;const n=x.stopped||Date.now(),events=[...x.events];if(!x.stopped)events.push(makeEvent('Kokkaus valmis',n));const e={id:uid(),t:x.name,rid:x.rid,tool:x.tool,temp:x.temp,core:x.core,spice:x.spice,d:n,start:x.start,min:Math.max(0,Math.round((n-x.start)/60000)),est:x.end?Math.round((x.end-x.start)/60000):0,rt:0,n:x.note||'',ph:[],events};S.j.unshift(e);S.tm=S.tm.filter(t=>t!==x);save();tick();JE=e.id;sheet();render()};
+function liveDial(now){S.tm.forEach(x=>{const s=cs(x,x.stopped||now),g=id=>document.getElementById(id+'-'+x.id),d=g('dg');if(!d)return;d.textContent=x.stopped?fmt(s.el):s.main;g('el').textContent=x.stopped?'Peruttu · kulunut '+fmt(s.el):s.sub;g('rg').setAttribute('stroke-dashoffset',276.5*(1-s.pc));g('hd').setAttribute('transform','rotate('+s.pc*360+' 50 50)')})}
+function tick(){if(!S||restoring)return;const now=Date.now();let ch=false;S.tm.forEach(x=>{if(!x.stopped&&x.end&&!x.fin&&x.end<=now){x.fin=1;x.events.push(makeEvent('Ajastimen tavoiteaika täynnä',x.end));ch=true;alarm()}});if(ch){save();if(V==='k'&&!eventDraft&&!O&&!NF&&!JE&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))render()}$('#tb').innerHTML=S.tm.filter(x=>!x.stopped).map(x=>`<button class="tc${x.fin?' fin':''}" data-a="tgo">${esc(x.name)}<b>${x.end&&!x.fin?fmt(Math.max(0,Math.round((x.end-now)/1000))):fmt(Math.max(0,Math.round((now-x.start)/1000)))}</b></button>`).join('');if(V==='k')liveDial(now)}
+function draftEvent(owner,id=null){const x=getOwner(owner);if(!x)return false;const e=id?(x.events||[]).find(e=>e.id===id):null;if(id&&!e)return false;eventDraft={kind:'event',owner,id,at:e?.at||Date.now(),title:e?.title||'',photo:e?.photo||''};return true}
+A.eventnew=d=>{if(draftEvent(d.owner))sheet()};
+A.editEvent=d=>{if(draftEvent(d.owner,d.id))sheet()};
+A.delEvent=d=>{const x=getOwner(d.owner);if(!x||!confirm('Poistetaanko merkintä ja sen kuva?'))return;x.events=x.events.filter(e=>e.id!==d.id);save();sheet();render()};
+A.eventcamera=d=>{if(draftEvent(d.owner)){sheet();$('#eventCamera').click()}};
+A.eventgallery=d=>{if(draftEvent(d.owner)){sheet();$('#eventGallery').click()}};
+A.cameraDraft=()=>$('#eventCamera').click();A.galleryDraft=()=>$('#eventGallery').click();
+A.clearDraftPhoto=()=>{if(eventDraft?.kind==='event'){eventDraft.photo='';sheet()}};
+A.cancelDraft=()=>{eventDraft=null;sheet();render()};
+A.saveEvent=()=>{const d=eventDraft;if(!d||d.kind!=='event'||photoBusy)return;const x=getOwner(d.owner);if(!x)return A.cancelDraft();const text=d.title.trim()||(d.photo?'Kuva':'');if(!text)return toast('Lisää merkintä tai kuva');const e={id:d.id||uid(),at:d.at,title:text,photo:d.photo};x.events=x.events||[];if(d.id){const i=x.events.findIndex(e=>e.id===d.id);if(i<0)return A.cancelDraft();x.events[i]=e}else x.events.push(e);save();eventDraft=null;sheet();render();toast('Merkintä tallennettu')};
+document.addEventListener('input',e=>{if(eventDraft?.kind==='event'&&e.target.id==='eventTitle')eventDraft.title=e.target.value;if(e.target.id==='recipePickerSearch'){const q=e.target.value.toLocaleLowerCase('fi');document.querySelectorAll('#recipePickerList [data-a=chooseRecipe]').forEach(x=>x.hidden=!x.textContent.toLocaleLowerCase('fi').includes(q))}});
+document.addEventListener('change',async e=>{if(!['eventCamera','eventGallery'].includes(e.target.id))return;const file=e.target.files?.[0],d=eventDraft;e.target.value='';if(!file||d?.kind!=='event')return;photoBusy=true;try{const data=await shrink(file);if(eventDraft!==d)return;d.photo=data;sheet()}catch(err){toast('Kuvaa ei voitu avata')}finally{photoBusy=false}});
+function sheet(){
+ const s=$('#sh');
+ if(eventDraft){s.className='open';if(eventDraft.kind==='pick'){s.innerHTML=`<div class="sp"><div class="bar"><button data-a="cancelDraft">‹ Takaisin</button></div><h1>Valitse resepti</h1><input type="search" id="recipePickerSearch" placeholder="Hae reseptiä"><div id="recipePickerList" style="display:grid;gap:8px;margin-top:12px">${[...S.r].sort((a,b)=>a.t.localeCompare(b.t,'fi')).map(r=>`<button style="text-align:left" data-a="chooseRecipe" data-id="${esc(r.id)}">${esc(r.t)}${r.tot?' · '+esc(r.tot)+' min':''}</button>`).join('')}</div></div>`;return}
+ const d=eventDraft,x=getOwner(d.owner);s.innerHTML=`<div class="sp"><div class="bar"><button data-a="cancelDraft">‹ Peruuta</button><button class="pri" data-a="saveEvent">Tallenna</button></div><h1>${d.id?'Muokkaa merkintää':'Uusi merkintä'}</h1><small class="mu">${esc(x?.name||x?.t||'')} · ${new Date(d.at).toLocaleString('fi-FI')}</small><label>Tapahtuma<textarea id="eventTitle" rows="3" placeholder="Esim. liha grilliin, sisälämpö 65 °C">${esc(d.title)}</textarea></label>${d.photo?`<img style="width:100%;border-radius:16px;margin-top:14px;max-height:380px;object-fit:contain" src="${esc(d.photo)}" alt="Esikatselu"><button data-a="clearDraftPhoto">Poista kuva</button>`:''}<div class="eventbuttons"><button data-a="cameraDraft">📷 Ota kuva</button><button data-a="galleryDraft">▧ Valitse kuva</button></div></div>`;return}
+ if(AQ){s.className='open';s.innerHTML=aform();return}if(XT){s.className='open';s.innerHTML=xform();return}if(NF){s.className='open';s.innerHTML=nform();return}if(JE){s.className='open';s.innerHTML=jform();const j=jcur();if(j&&(j.start||j.events?.length)){s.querySelector('.sp').insertAdjacentHTML('beforeend',showEvents(j,'j:'+j.id,j.start||j.events[0].at))}return}rsheet(s);
+}
+function backupPayload(){return JSON.stringify(S)}
+A.exportbackup=()=>{try{const file=new Blob([backupPayload()],{type:'application/json'}),url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download='Ruokakirja-varmuuskopio-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Varmuuskopio luotu')}catch(e){toast('Varmuuskopiota ei voitu luoda')}};
+function checkedBackup(raw){
+ const j=JSON.parse(raw);const obj=x=>x&&typeof x==='object'&&!Array.isArray(x),safeid=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]+$/.test(x);
+ const text=x=>x==null||typeof x==='string'||typeof x==='number'||typeof x==='boolean';
+ const arr=(x,f)=>Array.isArray(x)&&x.every(f),optional=(x,f)=>x==null||f(x);
+ const photo=x=>typeof x==='string'&&/^data:image\/(jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/=\s]+$/i.test(x);
+ const ev=x=>obj(x)&&safeid(x.id)&&Number.isFinite(+x.at)&&typeof x.title==='string'&&(!x.photo||photo(x.photo));
+ const part=x=>obj(x)&&safeid(x.id)&&['name','where','min','temp','core','text'].every(k=>text(x[k]))&&arr(x.ings,g=>obj(g)&&['n','a','u'].every(k=>text(g[k])));
+ const rec=x=>obj(x)&&safeid(x.id)&&typeof x.t==='string'&&optional(x.ph,v=>arr(v,photo))&&optional(x.parts,v=>arr(v,part))&&optional(x.i,v=>typeof v==='string')&&optional(x.s,v=>typeof v==='string');
+ const tm=x=>obj(x)&&safeid(x.id)&&typeof x.name==='string'&&optional(x.events,v=>arr(v,ev));
+ const journal=x=>obj(x)&&safeid(x.id)&&typeof x.t==='string'&&Number.isFinite(+x.d)&&optional(x.ph,v=>arr(v,photo))&&optional(x.events,v=>arr(v,ev));
+ if(!obj(j)||!arr(j.r,rec)||!optional(j.t,v=>arr(v,tm))||!optional(j.tm,v=>arr(v,tm))||!optional(j.j,v=>arr(v,journal))||!optional(j.rm,v=>arr(v,x=>typeof x==='string'))||!optional(j.ing,v=>arr(v,x=>typeof x==='string'))||!optional(j.eat,v=>typeof v==='string'&&/^\d{2}:\d{2}$/.test(v))||!optional(j.q,v=>typeof v==='string'))throw new Error('Virheellinen rakenne');
+ return j;
+}
+async function restoreText(raw){
+ if(restoring)return;let j;try{j=checkedBackup(raw)}catch(e){toast('Tiedosto tai teksti ei ole kelvollinen Ruokakirjan varmuuskopio');return}
+ const photos=j.r.reduce((a,r)=>a+(r.ph?.length||0),0)+(j.j||[]).reduce((a,r)=>a+(r.ph?.length||0)+(r.events||[]).filter(e=>e.photo).length,0)+(j.tm||[]).reduce((a,r)=>a+(r.events||[]).filter(e=>e.photo).length,0);
+ if(!confirm('Palautetaanko varmuuskopio?\n\n'+j.r.length+' reseptiä · '+photos+' kuvaa · '+(j.j||[]).length+' päiväkirjamerkintää\n\nTämä korvaa nykyiset tiedot. Ota ensin nykyisestä kirjasta varmuuskopio, jos niitä tarvitaan.'))return;
+ const prev=S;restoring=true;document.body.style.pointerEvents='none';
+ try{S=j;normaliseBook();const ok=await save();if(!ok)throw new Error('Tallennus epäonnistui');recipeCatFilter='';recipeFavOnly=false;shopSelected.clear();O=JE=NF=XT=AQ=PT=eventDraft=null;applyTheme();V='r';sheet();render();toast('Varmuuskopio palautettu')}
+ catch(e){S=prev;applyTheme();render();toast('Palautus epäonnistui. Aiemmat tiedot säilytettiin.')}
+ finally{restoring=false;document.body.style.pointerEvents='';tick()}
+}
+A.restorebackup=()=>$('#restoreFile').click();
+A.imp=()=>restoreText($('#bk')?.value||'');
+document.addEventListener('change',async e=>{if(e.target.id!=='restoreFile')return;const f=e.target.files?.[0];e.target.value='';if(f)try{await restoreText(await f.text())}catch(e){toast('Tiedostoa ei voitu lukea')}});
+function mView(){return `<h1>Asetukset</h1>${themes()}<div class="settingscard"><h2>Varmuuskopio ja palautus</h2><p class="mu">Koko kirja tallennetaan tiedostoon: reseptit, kuvat, aikajanat, päiväkirja, ajastimet ja asetukset. Säilytä kopio esimerkiksi Google Drivessa.</p><div class="backup-actions"><button class="pri" data-a="exportbackup">↓ Tallenna varmuuskopio (JSON)</button><button data-a="restorebackup">↑ Palauta varmuuskopiosta</button><button data-a="cpbk">Kopioi varmuuskopio tekstinä</button></div><details><summary>Palauta vanha tekstivarmuuskopio</summary><label>Liitä varmuuskopio<textarea id="bk" rows="4" placeholder="Liitä kopioitu JSON tähän"></textarea></label><button data-a="imp">Palauta tekstistä</button></details><p class="mu">Tallennuspaikka: ${db?'puhelimen paikallinen tietokanta':'puhelimen selaintallennus'}. Ei pilvisynkronointia.</p></div><div class="settingscard"><h2>Reseptien jakaminen</h2><p>Jaa resepti sen omalta sivulta. Vastaanottaja kopioi viestin ja käyttää Reseptit-näkymän Tuo resepti tekstistä -toimintoa. Kuvia ei lisätä tekstijakoon.</p></div><h2>Lihojen lämpötilat</h2><table>${MEAT.map(r=>`<tr><td>${r[0]}<small>${r[2]}</small></td><td>${r[1]}</td></tr>`).join('')}</table><p class="em">Ohjearvoja. Tarkista aina pakkauksen ohje ja käytä lihalämpömittaria.</p><p class="mu">Ruokakirja ${VERSION} · paikallinen offline-versio</p>`}
+async function boot(){
+ $('#v').innerHTML='<p class="em">Avataan reseptikirjaa…</p>';
+ // Do not write or seed before migration has read the saved state.
+ try{
+  try{await openBook()}catch(e){db=null;if(localStorage.getItem('ruokakirja_idb_ready'))throw e}
+  if(db){
+   const stored=await readBook();
+   if(stored!==undefined){if(!stored||!Array.isArray(stored.r))throw new Error('Paikallista tietokantaa ei voitu lukea');S=stored;}
+   else if(localStorage.getItem('ruokakirja_idb_ready'))throw new Error('Paikallista tietokantaa ei voitu lukea');
+   else {load();if(!localStorage.getItem(K))load3()}
+  }else {load();if(!localStorage.getItem(K))load3()}
+  normaliseBook();
+  // Preserve all existing data exactly; only seed the original recipes on first installation.
+  if(!localStorage.getItem(K)&&!S.r.length&&!localStorage.getItem('ruokakirja_idb_ready')){S.r=SEED.map((x,i)=>mig(mkR(x,i)))}
+  const ok=await save();if(!ok)throw new Error('Paikallista tallennusta ei voitu varmistaa');
+  if(db){try{localStorage.setItem('ruokakirja_idb_ready','1')}catch(e){}}
+  applyTheme();nav();document.querySelector('nav').hidden=false;render();tick();setInterval(tick,1000);
+  navigator.storage?.persist?.().catch(()=>{});
+ }catch(e){console.error(e);$('#v').innerHTML='<h1>Reseptikirjaa ei voitu avata</h1><p class="em">Tietoja ei korvattu. Sulje muut Ruokakirjan ikkunat ja yritä uudelleen.</p><button class="pri" data-a="reload">Yritä uudelleen</button>';document.querySelector('nav').hidden=true}
+}
+A.reload=()=>location.reload();
 
-try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.th&&S.th.m==='auto')applyTheme()})}catch(e){}
-load();load3();S.r.forEach(r=>{if(typeof r.fav!=='boolean')r.fav=false;if(!r.cat)r.cat=''});applyTheme();nav();render();tick();setInterval(tick,1000);
-setInterval(()=>{if(V==='k'&&!O&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))render()},30000);
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'}).then(reg=>reg.update().catch(()=>{})).catch(console.error);
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S?.th?.m==='auto'){applyTheme();if(V==='m')render()}})}catch(e){}
+boot();
 </script>
 </body>
 </html>
