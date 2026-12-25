@@ -1,6 +1,6 @@
-const CACHE='ruokakirja-2-v23-20261223';
+const CACHE='ruokakirja-2-v232-drive-20261225';
 const ROOT=new URL('./',self.registration.scope);
-const assets=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
+const assets=['./','./index.html','./drive-backup.js','./drive-backup.css','./drive-ohje.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  await cache.addAll(assets.map(path=>new Request(new URL(path,ROOT),{cache:'reload'})));

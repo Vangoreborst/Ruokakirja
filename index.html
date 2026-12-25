@@ -172,6 +172,7 @@ input[type=range]{accent-color:var(--ac);padding:8px 0}
 .tempchart{padding:12px 10px;background:var(--sf);border:1px solid var(--ln);border-radius:15px}.tempstats{margin-top:2px}.tempstat b{font-variant-numeric:tabular-nums}.tempstat .temp-range{font-size:10px;display:block;margin-top:4px}.chartlegend{gap:7px 12px}.chart-source{color:var(--mu);font-size:11px;margin:8px 0}.chart-table{overflow:auto;max-height:320px}.chart-table td,.chart-table th{font-size:12px;padding:7px 4px}.chart-table th{text-align:left}.reading-source{color:var(--mu);font-size:11px}
 
 </style>
+<link rel="stylesheet" href="./drive-backup.css">
 </head>
 <body>
 <div id="v"></div>
@@ -189,6 +190,7 @@ input[type=range]{accent-color:var(--ac);padding:8px 0}
 <button data-a="nav" data-v="t"><span>🌡️</span>Lämpötilat</button>
 <button data-a="nav" data-v="m"><span>⚙️</span>Muut</button>
 </nav>
+<script src="./drive-backup.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -535,7 +537,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset;if(d.n==='
 A.filtercat=d=>{recipeCatFilter=d.cat||'';recipeFavOnly=false;render()};A.filterfav=()=>{recipeFavOnly=!recipeFavOnly;recipeCatFilter='';render()};
 A.shopcheck=d=>{if(shopSelected.has(d.id))shopSelected.delete(d.id);else shopSelected.add(d.id);render()};A.shopall=()=>{shopSelected=new Set(S.r.map(r=>r.id));render()};A.shopnone=()=>{shopSelected.clear();render()};A.shopcopy=async()=>{const lines=[];S.r.filter(r=>shopSelected.has(r.id)).forEach(r=>(r.parts||[]).forEach(p=>(p.ings||[]).forEach(g=>{if(g.n)lines.push('- '+g.n+' '+[g.a,g.u].filter(Boolean).join(' ')+' ('+r.t+')')})));(await cp('Ostoslista\n'+lines.join('\n')))?toast('Ostoslista kopioitu'):toast('Kopiointi ei onnistunut')};
 // Ruokakirja 2.1 – offline-first shared state, cook timeline and backups
-const VERSION='2.3.0';
+const VERSION='2.3.2';
 let db=null, persistChain=Promise.resolve(), restoring=false, eventDraft=null, photoBusy=false;
 const DBNAME='ruokakirja_local_v2';
 function openBook(){
@@ -580,7 +582,7 @@ const paths={
  m:'<circle cx="12" cy="12" r="3"/><path d="m9 3-.8 2.5L5.5 6 3 9l1.5 3L3 15l2.5 3 2.7.5L9 21h6l.8-2.5 2.7-.5 2.5-3-1.5-3L21 9l-2.5-3-2.7-.5L15 3z"/>'
 };
 function nav(){$('nav').innerHTML=[['k','Kokkaus'],['r','Reseptit'],['s','Ostokset'],['j','Päiväkirja'],['m','Asetukset']].map(([v,n])=>`<button data-a="nav" data-v="${v}"><svg viewBox="0 0 24 24" aria-hidden="true">${paths[v]}</svg>${n}</button>`).join('')}
-function render(){const f={r:rView,k:kView,j:jView,m:mView,s:shoppingView}[V]||kView;$('#v').innerHTML=brand()+f();document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',b.dataset.v===V);b.setAttribute('aria-current',b.dataset.v===V?'page':'false')});if(V==='k')liveDial(Date.now())}
+function render(){const f={r:rView,k:kView,j:jView,m:mView,s:shoppingView}[V]||kView;$('#v').innerHTML=brand()+(V!=='m'?'<div id="cloud-backup-reminder" hidden></div>':'')+f();cloud?.mount();document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',b.dataset.v===V);b.setAttribute('aria-current',b.dataset.v===V?'page':'false')});if(V==='k')liveDial(Date.now())}
 function setMode(){
  const R=document.documentElement;
  const dark=S.th.m==='dark'||(S.th.m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
@@ -669,6 +671,11 @@ function sheet(){
  if(AQ){s.className='open';s.innerHTML=aform();return}if(XT){s.className='open';s.innerHTML=xform();return}if(NF){s.className='open';s.innerHTML=nform();return}if(JE){s.className='open';s.innerHTML=jform();const j=jcur();if(j){const sp=s.querySelector('.sp');sp.insertAdjacentHTML('beforeend',recipeActions(j));if(j.start||j.events?.length)sp.insertAdjacentHTML('beforeend',showEvents(j,'j:'+j.id,j.start||j.events[0].at))}return}rsheet(s);
 }
 function backupPayload(){return JSON.stringify(S)}
+const cloud=window.CloudBackup?.create({appId:'ruokakirja',label:'Ruokakirja',ext:'json',mime:'application/json',
+ createBackup:async()=>{if(restoring||!S)throw Error('Odota, että Ruokakirja on valmis.');return new Blob([backupPayload()],{type:'application/json'})},
+ restoreBackup:async file=>{if(V!=='m'||restoring)throw Error('Palaa asetuksiin ja kokeile palautusta uudelleen.');return await restoreText(await file.text())},
+ openSettings:()=>{V='m';render()},hasData:()=>!!(S?.r?.length||S?.j?.length||S?.tm?.length)});
+
 A.exportbackup=()=>{try{const file=new Blob([backupPayload()],{type:'application/json'}),url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download='Ruokakirja-varmuuskopio-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Varmuuskopio luotu')}catch(e){toast('Varmuuskopiota ei voitu luoda')}};
 function checkedBackup(raw){
  const j=JSON.parse(raw);const obj=x=>x&&typeof x==='object'&&!Array.isArray(x),safeid=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]+$/.test(x);
@@ -686,18 +693,18 @@ function checkedBackup(raw){
  return j;
 }
 async function restoreText(raw){
- if(restoring)return;let j;try{j=checkedBackup(raw)}catch(e){toast('Tiedosto tai teksti ei ole kelvollinen Ruokakirjan varmuuskopio');return}
+ if(restoring)return false;let j;try{j=checkedBackup(raw)}catch(e){toast('Tiedosto tai teksti ei ole kelvollinen Ruokakirjan varmuuskopio');return false}
  const photos=j.r.reduce((a,r)=>a+(r.ph?.length||0),0)+(j.j||[]).reduce((a,r)=>a+(r.ph?.length||0)+(r.events||[]).filter(e=>e.photo).length,0)+(j.tm||[]).reduce((a,r)=>a+(r.events||[]).filter(e=>e.photo).length,0)+(validPhoto(j.th?.wallPhoto)?1:0);
- if(!confirm('Palautetaanko varmuuskopio?\n\n'+j.r.length+' reseptiä · '+photos+' kuvaa · '+(j.j||[]).length+' päiväkirjamerkintää\n\nTämä korvaa nykyiset tiedot. Ota ensin nykyisestä kirjasta varmuuskopio, jos niitä tarvitaan.'))return;
+ if(!confirm('Palautetaanko varmuuskopio?\n\n'+j.r.length+' reseptiä · '+photos+' kuvaa · '+(j.j||[]).length+' päiväkirjamerkintää\n\nTämä korvaa nykyiset tiedot. Ota ensin nykyisestä kirjasta varmuuskopio, jos niitä tarvitaan.'))return false;
  const prev=S;restoring=true;if(btSession)btStop(btSession);document.body.style.pointerEvents='none';
- try{S=j;normaliseBook();const ok=await save();if(!ok)throw new Error('Tallennus epäonnistui');recipeCatFilter='';recipeFavOnly=false;shopSelected.clear();O=JE=NF=XT=AQ=PT=eventDraft=null;applyTheme();V='r';sheet();render();toast('Varmuuskopio palautettu')}
- catch(e){S=prev;applyTheme();render();toast('Palautus epäonnistui. Aiemmat tiedot säilytettiin.')}
+ try{S=j;normaliseBook();const ok=await save();if(!ok)throw new Error('Tallennus epäonnistui');recipeCatFilter='';recipeFavOnly=false;shopSelected.clear();O=JE=NF=XT=AQ=PT=eventDraft=null;applyTheme();V='r';sheet();render();toast('Varmuuskopio palautettu');return true}
+ catch(e){S=prev;applyTheme();render();toast('Palautus epäonnistui. Aiemmat tiedot säilytettiin.');return false}
  finally{restoring=false;document.body.style.pointerEvents='';tick()}
 }
 A.restorebackup=()=>$('#restoreFile').click();
 A.imp=()=>restoreText($('#bk')?.value||'');
 document.addEventListener('change',async e=>{if(e.target.id!=='restoreFile')return;const f=e.target.files?.[0];e.target.value='';if(f)try{await restoreText(await f.text())}catch(e){toast('Tiedostoa ei voitu lukea')}});
-function mView(){return `<h1>Asetukset</h1>${themes()}<div class="settingscard"><h2>Varmuuskopio ja palautus</h2><p class="mu">Koko kirja tallennetaan tiedostoon: reseptit, kuvat, aikajanat, päiväkirja, ajastimet ja asetukset. Säilytä kopio esimerkiksi Google Drivessa.</p><div class="backup-actions"><button class="pri" data-a="exportbackup">↓ Tallenna varmuuskopio (JSON)</button><button data-a="restorebackup">↑ Palauta varmuuskopiosta</button><button data-a="cpbk">Kopioi varmuuskopio tekstinä</button></div><details><summary>Palauta vanha tekstivarmuuskopio</summary><label>Liitä varmuuskopio<textarea id="bk" rows="4" placeholder="Liitä kopioitu JSON tähän"></textarea></label><button data-a="imp">Palauta tekstistä</button></details><p class="mu">Tallennuspaikka: ${db?'puhelimen paikallinen tietokanta':'puhelimen selaintallennus'}. Ei pilvisynkronointia.</p></div><div class="settingscard"><h2>Reseptien jakaminen</h2><p>Jaa resepti sen omalta sivulta. Vastaanottaja kopioi viestin ja käyttää Reseptit-näkymän Tuo resepti tekstistä -toimintoa. Kuvia ei lisätä tekstijakoon.</p></div><h2>Lihojen lämpötilat</h2><table>${MEAT.map(r=>`<tr><td>${r[0]}<small>${r[2]}</small></td><td>${r[1]}</td></tr>`).join('')}</table><p class="em">Ohjearvoja. Tarkista aina pakkauksen ohje ja käytä lihalämpömittaria.</p><p class="mu">Ruokakirja ${VERSION} · paikallinen offline-versio</p>`}
+function mView(){return `<h1>Asetukset</h1>${themes()}<section id="cloud-backup-panel"></section><div class="settingscard"><h2>Varmuuskopio ja palautus</h2><p class="mu">Koko kirja tallennetaan tiedostoon: reseptit, kuvat, aikajanat, päiväkirja, ajastimet ja asetukset. Säilytä kopio esimerkiksi Google Drivessa.</p><div class="backup-actions"><button class="pri" data-a="exportbackup">↓ Tallenna varmuuskopio (JSON)</button><button data-a="restorebackup">↑ Palauta varmuuskopiosta</button><button data-a="cpbk">Kopioi varmuuskopio tekstinä</button></div><details><summary>Palauta vanha tekstivarmuuskopio</summary><label>Liitä varmuuskopio<textarea id="bk" rows="4" placeholder="Liitä kopioitu JSON tähän"></textarea></label><button data-a="imp">Palauta tekstistä</button></details><p class="mu">Tallennuspaikka: ${db?'puhelimen paikallinen tietokanta':'puhelimen selaintallennus'}. Pilvivarmuuskopiot ovat erillisiä, eikä puhelinten välillä ole automaattista synkronointia.</p></div><div class="settingscard"><h2>Reseptien jakaminen</h2><p>Jaa resepti sen omalta sivulta. Vastaanottaja kopioi viestin ja käyttää Reseptit-näkymän Tuo resepti tekstistä -toimintoa. Kuvia ei lisätä tekstijakoon.</p></div><h2>Lihojen lämpötilat</h2><table>${MEAT.map(r=>`<tr><td>${r[0]}<small>${r[2]}</small></td><td>${r[1]}</td></tr>`).join('')}</table><p class="em">Ohjearvoja. Tarkista aina pakkauksen ohje ja käytä lihalämpömittaria.</p><p class="mu">Ruokakirja ${VERSION} · paikallinen offline-versio</p>`}
 async function boot(){
  $('#v').innerHTML='<p class="em">Avataan reseptikirjaa…</p>';
  // Do not write or seed before migration has read the saved state.
