@@ -171,13 +171,33 @@ input[type=range]{accent-color:var(--ac);padding:8px 0}
 .bt-settings{margin-top:9px}.bt-panel select{width:100%;min-width:0}.bt-actions{margin-top:12px}.bt-actions button:only-child{grid-column:1/-1}.bt-panel button:disabled{opacity:.52}.bt-help{font-size:12px;color:var(--mu);margin-top:12px}.bt-help p{font-size:12px}.bt-panel label{font-size:12px}.bt-panel .quiet{white-space:nowrap}.bt-warning{font-size:11px;color:var(--mu);margin:8px 0 0}
 .tempchart{padding:12px 10px;background:var(--sf);border:1px solid var(--ln);border-radius:15px}.tempstats{margin-top:2px}.tempstat b{font-variant-numeric:tabular-nums}.tempstat .temp-range{font-size:10px;display:block;margin-top:4px}.chartlegend{gap:7px 12px}.chart-source{color:var(--mu);font-size:11px;margin:8px 0}.chart-table{overflow:auto;max-height:320px}.chart-table td,.chart-table th{font-size:12px;padding:7px 4px}.chart-table th{text-align:left}.reading-source{color:var(--mu);font-size:11px}
 
+
+/* Local backup and focused cooking view */
+.backup-reminder{padding:14px 16px;margin:12px 0 16px;border:1px solid var(--hot);background:var(--sf);border-radius:16px}
+.backup-reminder p{color:var(--mu);font-size:13px;margin:6px 0 10px}
+.backup-reminder .ac{margin:0}.backup-reminder .ac button{flex:1}
+.active-chooser{display:flex;gap:8px;overflow-x:auto;margin:8px 0 14px;padding-bottom:5px}
+.active-chooser button{flex:0 0 auto;max-width:230px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.active-chooser small{display:block;color:var(--mu);font-size:11px}
+.active-chooser .pri small{color:var(--on-ac)}
+#v.active-view{padding-bottom:245px}
+#active-actions{position:fixed;left:8px;right:8px;bottom:calc(140px + env(safe-area-inset-bottom,0px));max-width:740px;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:7px;background:var(--sf);border:1px solid var(--ln);border-radius:18px;box-shadow:0 5px 25px #0003;z-index:7}
+#active-actions[hidden]{display:none}
+#active-actions button{min-width:0;padding:9px 5px;font-size:12px;line-height:1.15}
+nav button svg{width:23px;height:23px}nav button{font-size:9.5px}
+.nav-count{border-radius:999px;background:var(--ac);color:var(--on-ac);padding:1px 5px;font-size:9px;position:absolute;top:3px;right:7px}
+nav button{position:relative}
+.nf-ingredients{margin:14px 0 8px;padding:10px;border:1px solid var(--ln);border-radius:14px}
+.nf-ingredients h2{margin:3px 0 8px;font-size:16px}.nf-ingredients .ig select{padding:7px 3px}
+.recipe-date{display:block;color:var(--mu);font-size:11px;margin:3px 0}
+@media(min-width:420px){nav button{font-size:11px}}
 </style>
-<link rel="stylesheet" href="./drive-backup.css">
+
 </head>
 <body>
 <div id="v"></div>
 <div id="sh"></div>
-<div id="tb"></div>
+<div id="tb"></div><div id="active-actions" hidden></div>
 <div id="ts"></div>
 <input type="file" id="ph" accept="image/*" hidden>
 <input type="file" id="eventCamera" accept="image/*" capture="environment" hidden>
@@ -190,7 +210,7 @@ input[type=range]{accent-color:var(--ac);padding:8px 0}
 <button data-a="nav" data-v="t"><span>🌡️</span>Lämpötilat</button>
 <button data-a="nav" data-v="m"><span>⚙️</span>Muut</button>
 </nav>
-<script src="./drive-backup.js"></script>
+
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -232,19 +252,24 @@ const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const cur=()=>S.r.find(x=>x.id===O);
 const fr=n=>String(Math.round(n*100)/100).replace('.',',');
 const stars=r=>{r=+r||0;return `<span class="fs"><i style="width:${r*20}%">★★★★★</i>★★★★★</span>${r?' '+fr(r)+'/5':''}`};
-const card=r=>`<div class="rc" data-a="open" data-id="${esc(r.id)}"><div class="th">${r.ph&&r.ph[0]?`<img src="${esc(r.ph[0])}" alt="">`:'🍽️'}</div><div><b>${esc(r.t)}</b><small>${esc(r.src||'')}${r.p?', '+esc(r.p)+' annosta':''}${r.tot?', n. '+esc(r.tot)+' min':''}</small><span class="stars">${stars(r.rt)}</span></div></div>`;
+function dateInputValue(value){if(value==null||value===''||(typeof value==='number'&&value<=0))return '';const d=new Date(typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)?value+'T12:00:00':value);if(!Number.isFinite(d.getTime())||d.getFullYear()<1900||d.getFullYear()>9999)return '';return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function shortDate(value){const d=dateInputValue(value);return d?d.split('-').reverse().join('.'):''}
+function recipeCookDate(r){const dates=[dateInputValue(r.cookedOn),...(S.j||[]).filter(e=>e.rid===r.id).map(e=>dateInputValue(e.d))].filter(Boolean).sort();return shortDate(dates.at(-1))}
+function recipeDates(r){const added=shortDate(r.ts),cooked=recipeCookDate(r);return [added?'Lisätty '+added:'',cooked?'Kokattu '+cooked:''].filter(Boolean).join(' · ')}
+function recipeChoice(r){const added=shortDate(r.ts);return [r.t,added?'lisätty '+added:'',r.src||''].filter(Boolean).join(' · ')}
+const card=r=>`<div class="rc" data-a="open" data-id="${esc(r.id)}"><div class="th">${r.ph&&r.ph[0]?`<img src="${esc(r.ph[0])}" alt="">`:'🍽️'}</div><div><b>${esc(r.t)}</b><small>${esc(r.src||'')}${r.p?', '+esc(r.p)+' annosta':''}${r.tot?', n. '+esc(dh(r.tot*60)):''}</small>${recipeDates(r)?`<small class="recipe-date">${esc(recipeDates(r))}</small>`:''}<span class="stars">${stars(r.rt)}</span></div></div>`;
 function list(){const q=(S.q||'').toLowerCase();const L=S.r.filter(r=>(!recipeCatFilter||r.cat===recipeCatFilter)&&(!recipeFavOnly||r.fav)&&(r.t+' '+(r.parts||[]).map(p=>(p.ings||[]).map(i=>i.n).join(' ')+' '+p.text).join(' ')).toLowerCase().includes(q)).sort((a,b)=>(b.fav||0)-(a.fav||0)||(b.rt||0)-(a.rt||0)||b.ts-a.ts);return L.length?L.map(card).join(''):'<p class="em">Ei reseptejä. Lisää uusi plusnapista.</p>'}
 const rView=()=>`<h1>Reseptit</h1><div class="actiongrid" style="margin-bottom:16px"><button class="pri" data-a="new">＋ Uusi resepti</button><button data-a="imptxt">Tuo resepti tekstistä</button><button data-a="aqnew">Kysy tekoälyltä</button></div><input class="srch" type="search" placeholder="Hae reseptejä" data-g="q" value="${esc(S.q)}"><div class="chips"><button class="${!recipeCatFilter&&!recipeFavOnly?'pri':''}" data-a="filtercat" data-cat="">Kaikki</button><button class="${recipeCatFilter==='Grilli & Kamado'?'pri':''}" data-a="filtercat" data-cat="Grilli & Kamado">🔥 Grilli</button><button class="${recipeCatFilter==='Pääruoka'?'pri':''}" data-a="filtercat" data-cat="Pääruoka">Pääruoat</button><button class="${recipeCatFilter==='Lisuke'?'pri':''}" data-a="filtercat" data-cat="Lisuke">Lisukkeet</button><button class="${recipeCatFilter==='Kastike'?'pri':''}" data-a="filtercat" data-cat="Kastike">Kastikkeet</button><button class="${recipeFavOnly?'pri':''}" data-a="filterfav">★ Suosikit</button></div>${recipeSortBar()}<div id="lst">${list()}</div>`;
 function tk(t,E){const st=E-t.off,n=nowMin(),on=!t.done&&n>=st&&n<st+t.dur;const d=`data-k="t" data-id="${t.id}"`;
-return `<div class="tk${t.done?' dn':''}${on?' on':''}"><div class="tm"><b>${mm(st)}</b><small>${t.dur} min</small><span>${TI[t.tool]||'🔧'}</span></div><div class="bd">
+return `<div class="tk${t.done?' dn':''}${on?' on':''}"><div class="tm"><b>${mm(st)}</b><small>${dh(t.dur*60)}</small><span>${TI[t.tool]||'🔧'}</span></div><div class="bd">
 <input class="nm" ${d} data-f="name" value="${esc(t.name)}">
 <div class="gr"><label>Väline<select ${d} data-f="tool">${TOOLS.map(o=>`<option${o===t.tool?' selected':''}>${o}</option>`).join('')}</select></label>
-<label>Lämpö<input ${d} data-f="temp" value="${esc(t.temp)}"></label>
-<label>Sisälämpö<input ${d} data-f="core" value="${esc(t.core)}"></label>
+<label>Grillin, uunin tai levyn lämpö<input ${d} data-f="temp" value="${esc(t.temp)}"></label>
+<label>Ruoan sisälämpö<input ${d} data-f="core" value="${esc(t.core)}"></label>
 <label>Alkaa (min ennen syöntiä)<input type="number" inputmode="numeric" ${d} data-f="off" value="${esc(t.off)}"></label>
 <label>Kesto (min)<input type="number" inputmode="numeric" ${d} data-f="dur" value="${esc(t.dur)}"></label><label>Mausteet<input ${d} data-f="spice" value="${esc(t.spice||'')}"></label></div>
 <textarea rows="2" placeholder="Vinkit ja muistiinpanot" ${d} data-f="note">${esc(t.note)}</textarea>
-<div class="ac"><button class="pri" data-a="tmr" data-id="${t.id}">⏱ Ajastin ${esc(t.dur)} min</button><button data-a="done" data-id="${t.id}">${t.done?'Avaa':'Valmis'}</button>${t.rid?`<button data-a="open" data-id="${esc(t.rid)}">Resepti</button>`:''}<button data-a="deltk" data-id="${t.id}">Poista</button></div></div></div>`}
+<div class="ac"><button class="pri" data-a="tmr" data-id="${t.id}">⏱ Ajastin ${esc(dh(t.dur*60))}</button><button data-a="done" data-id="${t.id}">${t.done?'Avaa':'Valmis'}</button>${t.rid?`<button data-a="open" data-id="${esc(t.rid)}">Resepti</button>`:''}<button data-a="deltk" data-id="${t.id}">Poista</button></div></div></div>`}
 function kView(){const E=eatMin(),L=[...S.t].sort((a,b)=>b.off-a.off);
 return `<h1>Kokkaus</h1><div class="ctl"><label>Syöntiaika<input type="time" data-g="eat" value="${esc(S.eat)}"></label><label>Annoksia<input type="number" min="1" inputmode="numeric" data-g="p" value="${esc(S.p)}"></label><button data-a="wl">${wl?'✓ Näyttö pysyy päällä':'Pidä näyttö päällä'}</button></div>
 <div class="chips">${PRE.map((p,i)=>`<button data-a="pre" data-n="${i}">+ ${esc(p.n)}</button>`).join('')}<button data-a="own">+ Oma vaihe</button></div>
@@ -298,7 +323,7 @@ if(d.g&&d.g!=='q'){S[d.g]=d.g==='p'?Math.max(1,+el.value||1):el.value;save();ren
 if(d.k==='r'){const r=cur();if(r){r[d.f]=d.f==='p'?+el.value||0:el.value;save()}}
 if(d.k==='t'){const t=S.t.find(x=>x.id===d.id);if(t){t[d.f]=d.f==='off'||d.f==='dur'?Math.max(0,+el.value||0):el.value;save();render()}}
 if(el.id==='ph'&&el.files[0]){const r=PT||cur();shrink(el.files[0]).then(u=>{if(!r)return;(r.ph=r.ph||[]).push(u);save();sheet()}).catch(()=>toast('Kuvaa ei voitu lisätä'));el.value=''}});
-document.addEventListener('visibilitychange',()=>{if(S&&!document.hidden&&!restoring){tick();if(V==='k'&&!O&&!NF&&!JE&&!eventDraft)render()}});
+document.addEventListener('visibilitychange',()=>{if(S&&!document.hidden&&!restoring){tick();if(V==='a'&&!O&&!NF&&!JE&&!eventDraft)render()}});
 SEED.push(
 ['Nyhtöpossu (kamado)','Ruokakirja',8,'1,5–2 kg porsaan lapaa tai kassleria\n2 rkl ruokosokeria\n1 rkl suolaa\n1 rkl paprikajauhetta\n1 tl valkosipulijauhetta\n1 tl mustapippuria\nSinappia pintaan\nSavupuuta (omena tai hikkori)','1. Sivele liha ohuesti sinapilla, hiero mausteseos pintaan ja anna olla vähintään 1 h (mieluiten yön yli).\n2. Vakauta kamado 120–130 °C epäsuoralle, lisää savupuu.\n3. Liha grilliin, kunnes sisälämpö on 93–95 °C (noin 5–8 h). Folioi, jos pinta tummuu liikaa.\n4. Lepo folioituna ja pyyhkeessä 45–60 min.\n5. Revi haarukoilla ja sekoita liemeen tai BBQ-kastikkeeseen.','Ajat ovat ohjeellisia, lihan koko ratkaisee.'],
 ['BBQ-kastike (perus)','Ruokakirja',8,'2 dl ketsuppia\n0,5 dl ruskeaa sokeria\n0,5 dl omenaviinietikkaa\n1 rkl sinappia\n1 rkl worcestershirekastiketta\n1 tl savupaprikaa\n1 tl valkosipulijauhetta\nSuolaa ja pippuria','1. Sekoita kaikki kattilassa.\n2. Hauduta miedolla 20–30 min, sekoita välillä.\n3. Maista ja säädä makeutta ja happamuutta.','Sopii nyhtöpossulle.'],
@@ -323,7 +348,7 @@ return `<div class="cc${fin?' fin':''}"><div class="ct"><b>${TI[x.tool]||'🔧'}
 function kView(){const L=[...S.t].sort((a,b)=>b.off-a.off),E=eatMin();
 return `<h1>Laita ruokaa</h1><button class="pri go" data-a="nfnew">+ Aloita uusi kokkaus</button>`+(S.tm.length?`<h2>Käynnissä</h2>${S.tm.map(cookCard).join('')}<p class="em">Ajastin laskee kellonajasta, joten näytön ei tarvitse olla päällä. Ääni soi vain kun sovellus on auki, joten pitkissä grillauksissa laita lisäksi puhelimen oma hälytys valmistumisajalle.</p>`:'')+
 `<h2>Aikajana ateriaa varten</h2><div class="ctl"><label>Syöntiaika<input type="time" data-g="eat" value="${esc(S.eat)}"></label><label>Annoksia<input type="number" min="1" inputmode="numeric" data-g="p" value="${esc(S.p)}"></label></div><div class="chips">${PRE.map((p,i)=>`<button data-a="pre" data-n="${i}">+ ${esc(p.n)}</button>`).join('')}<button data-a="own">+ Oma vaihe</button></div><div class="tl">${L.length?L.map(t=>tk(t,E)).join(''):'<p class="em">Lisää ruoka yltä. Vaiheet järjestyvät syöntiajan mukaan, ja kaikkia aikoja voi muuttaa.</p>'}</div>${S.t.length?'<button class="ghost" data-a="clr">Tyhjennä suunnitelma</button>':''}`}
-const jView=()=>'<h1>Päiväkirja</h1>'+diaryStats()+'<button class="pri go" data-a="jnew">+ Lisää aiempi kokkaus</button><div style="height:14px"></div>'+(S.j.length?[...S.j].sort((a,b)=>b.d-a.d).map(e=>`<div class="rc" data-a="jopen" data-id="${e.id}"><div class="th">${(e.ph?.[0]||e.events?.find(x=>x.photo)?.photo)?`<img src="${esc(e.ph?.[0]||e.events.find(x=>x.photo).photo)}" alt="">`:'🍖'}</div><div><b>${esc(e.t)}</b><small>${new Date(e.d).toLocaleDateString('fi-FI')}, ${esc(e.tool||'')}</small><span class="stars">${stars(e.rt)}</span></div></div>`).join(''):'<p class="em">Täällä näkyvät kokatut ruoat. Paina kokkauksessa Valmis, niin ruoka tallentuu tänne arvosteltavaksi.</p>');
+const jView=()=>'<h1>Päiväkirja</h1>'+diaryStats()+'<button class="pri go" data-a="jnew">+ Lisää aiempi kokkaus</button><div style="height:14px"></div>'+(S.j.length?[...S.j].sort((a,b)=>b.d-a.d).map(e=>`<div class="rc" data-a="jopen" data-id="${e.id}"><div class="th">${(e.ph?.[0]||e.events?.find(x=>x.photo)?.photo)?`<img src="${esc(e.ph?.[0]||e.events.find(x=>x.photo).photo)}" alt="">`:'🍖'}</div><div><b>${esc(e.t)}</b><small>${[shortDate(e.d),e.tool||'',e.min?dh(e.min*60):''].filter(Boolean).map(esc).join(' · ')}</small><span class="stars">${stars(e.rt)}</span></div></div>`).join(''):'<p class="em">Täällä näkyvät kokatut ruoat. Paina kokkauksessa Valmis, niin ruoka tallentuu tänne arvosteltavaksi.</p>');
 function mView(){return `<h1>Apuja</h1>${themeUI()}<h2>Lihojen lämpötilat</h2><table>${MEAT.map(r=>`<tr><td>${r[0]}<small>${r[2]}</small></td><td>${r[1]}</td></tr>`).join('')}</table><p class="em">Ohjearvoja. Tarkista aina pakkauksen ohje ja käytä lihalämpömittaria.</p><h2>Reseptien jakaminen</h2><p class="em">Jaa resepti sen omalta sivulta. Vastaanottaja kopioi WhatsApp-viestin ja valitsee Reseptit-näkymästä Tuo resepti tekstistä. Jakaminen ei vaadi kirjautumista eikä verkkoyhteyttä.</p><h2>Varmuuskopio</h2><label>Kopioi koko reseptikirja talteen tai liitä toisen laitteen varmuuskopio tähän ja paina Lataa.<textarea id="bk" rows="6">${esc(JSON.stringify(S))}</textarea></label><div class="ac"><button data-a="cpbk">Kopioi varmuuskopio</button><button class="pri" data-a="imp">Lataa tekstistä</button></div><p class="em">Ruokakirja tallentaa tiedot tähän puhelimeen. Varmuuskopio kannattaa tallentaa esimerkiksi Google Driveen. Yksittäiset reseptit voi jakaa WhatsAppissa ilman pilvipalvelua.</p></div>`}
 function shoppingView(){const chosen=S.r.filter(r=>shopSelected.has(r.id));const raw=[];chosen.forEach(r=>(r.parts||[]).forEach(p=>(p.ings||[]).forEach(g=>{if(g.n)raw.push({n:g.n.trim(),a:g.a||'',u:g.u||'',r:r.t})})));const grouped=new Map();raw.forEach(x=>{const k=x.n.toLocaleLowerCase('fi')+'|'+x.u;const z=grouped.get(k);if(!z)grouped.set(k,{...x,recipes:[x.r],numeric:/^\d+(?:[.,]\d+)?$/.test(String(x.a).trim())});else{z.recipes.push(x.r);if(z.numeric&&/^\d+(?:[.,]\d+)?$/.test(String(x.a).trim()))z.a=String(Math.round((Number(String(z.a).replace(',','.'))+Number(String(x.a).replace(',','.')))*100)/100).replace('.',',');else{z.numeric=false;z.a=[z.a,x.a].filter(Boolean).join(' + ')}}});const items=[...grouped.values()];return `<h1>Ostoslista</h1><p class="em">Valitse reseptit, niin ainekset kootaan yhteen. Määrät näytetään resepteittäin, eikä eri yksiköitä yhdistetä arvaamalla.</p><div class="chips"><button data-a="shopall">Valitse kaikki</button><button data-a="shopnone">Tyhjennä valinta</button></div>${S.r.map(r=>`<label style="display:flex;gap:10px;align-items:center;background:var(--sf);padding:10px;border-radius:12px;margin:6px 0"><input style="width:auto" type="checkbox" data-a="shopcheck" data-id="${r.id}" ${shopSelected.has(r.id)?'checked':''}>${esc(r.t)}</label>`).join('')}<h2>Ainekset (${items.length})</h2>${items.length?`<div class="cc">${items.map(x=>`<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" style="width:auto">${esc(x.n)} <b>${esc([x.a,x.u].filter(Boolean).join(' '))}</b><small class="mu">${esc((x.recipes||[x.r]).filter((v,i,a)=>a.indexOf(v)===i).join(', '))}</small></label>`).join('')}</div><button class="pri go" data-a="shopcopy">Kopioi ostoslista</button>`:'<p class="em">Valitse ensin reseptejä.</p>'}`}
 function render(){$('#v').innerHTML={r:rView,k:kView,j:jView,m:mView,s:shoppingView}[V]();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===V))}
@@ -331,14 +356,14 @@ function nform(){const f=NF,n='data-n="f" data-f=';
 return `<div class="sp"><div class="bar"><button data-a="close">‹ Peruuta</button></div><h1>Mitä laitetaan?</h1>
 <label>Mitä?<input data-ac="rec" autocomplete="off" ${n}"t" placeholder="esim. nyhtöpossu" value="${esc(f.t)}"><datalist id="rl">${S.r.map(r=>`<option value="${esc(r.t)}">`).join('')}</datalist></label>
 <label>Missä?</label><div class="chips">${TOOLS.map(o=>`<button class="${o===f.tool?'pri':''}" data-a="nftool" data-o="${o}">${TI[o]} ${o}</button>`).join('')}</div>
-<div class="gr"><label>Lämpö<input ${n}"temp" placeholder="120 °C" value="${esc(f.temp)}"></label><label>Sisälämpö<input ${n}"core" placeholder="93 °C" value="${esc(f.core)}"></label></div>
-<label>Mausteet ja marinadi<textarea rows="3" ${n}"spice">${esc(f.spice)}</textarea></label>
+<div class="gr"><label>Grillin, uunin tai levyn lämpö<input ${n}"temp" placeholder="120 °C" value="${esc(f.temp)}"></label><label>Ruoan sisälämpö<input ${n}"core" placeholder="93 °C" value="${esc(f.core)}"></label></div>
+${cookIngredientEditor(nfIngredients(f),'nf')}<label>Mausteet ja marinadi<textarea rows="3" ${n}"spice">${esc(f.spice)}</textarea></label>
 <div class="gr"><label>Kesto, tuntia<input type="number" inputmode="numeric" ${n}"h" value="${esc(f.h)}"></label><label>ja minuuttia<input type="number" inputmode="numeric" ${n}"m" value="${esc(f.m)}"></label></div><small class="mu">Jätä kesto nollaksi, niin kello juoksee ylöspäin ja seuraa kulunutta aikaa.</small>
 <label>Muistiinpanot<textarea rows="2" ${n}"note">${esc(f.note)}</textarea></label>
 <div class="ac"><button class="pri" data-a="nfgo">Aloita nyt</button><button data-a="nfplan">Lisää aikajanalle</button></div></div>`}
 function jform(){const e=jcur();if(!e)return'';const n='data-n="j" data-f=';
 return `<div class="sp"><div class="bar"><button data-a="close">‹ Valmis</button></div><input class="ti" ${n}"t" value="${esc(e.t)}">
-<small class="mu">${new Date(e.d).toLocaleDateString('fi-FI')}, ${esc(e.tool||'')}${e.temp?', '+esc(e.temp):''}${e.core?', sisälämpö '+esc(e.core):''}${e.min?', kesti '+dh(e.min*60):''}</small>
+<small class="mu">${new Date(e.d).toLocaleDateString('fi-FI')}, ${esc(e.tool||'')}${e.temp?', grillin / uunin / levyn lämpö '+esc(e.temp):''}${e.core?', ruoan sisälämpö '+esc(e.core):''}${e.min?', kesti '+dh(e.min*60):''}</small>
 <div class="ph">${(e.ph||[]).map((p,i)=>`<img src="${esc(p)}" data-a="delph" data-i="${i}" alt="Ruoan kuva">`).join('')}<button class="add" data-a="addph">📷 Lisää kuva</button></div>
 <div class="big">${[1,2,3,4,5].map(k=>`<button class="${k<=(e.rt||0)?'on':''}" data-a="star" data-n="${k}" aria-label="${k} tähteä">★</button>`).join('')}</div>
 <label>Mausteet<textarea rows="2" ${n}"spice">${esc(e.spice||'')}</textarea></label>
@@ -351,7 +376,7 @@ nfnew:()=>{NF={t:'',tool:'Kamado',temp:'',core:'',spice:'',h:1,m:0,note:''};shee
 nftool:d=>{NF.tool=d.o;sheet()},
 cookr:()=>{const r=cur();NF={t:r.t,rid:r.id,tool:'Levy',temp:'',core:'',spice:'',h:1,m:0,note:''};O=null;V='k';sheet();render()},
 nfgo:()=>{const f=NF,m=(+f.h||0)*60+(+f.m||0);if(!f.t)return toast('Kirjoita ensin, mitä laitat');try{ac=ac||new AudioContext();ac.resume()}catch(e){}const n=Date.now();S.tm.push({id:uid(),name:f.t,tool:f.tool,temp:f.temp,core:f.core,spice:f.spice,note:f.note,rid:f.rid,start:n,end:m?n+m*60000:0});save();NF=null;sheet();render();tick()},
-nfplan:()=>{const f=NF,m=(+f.h||0)*60+(+f.m||0);if(!f.t)return toast('Kirjoita ensin, mitä laitat');S.t.push(T(f.t,m+10,m,f.tool,f.temp,f.core,f.note,f.rid,f.spice));save();NF=null;sheet();render()},
+nfplan:()=>{const f=NF,m=(+f.h||0)*60+(+f.m||0);if(!f.t)return toast('Kirjoita ensin, mitä laitat');const t=T(f.t,m+10,m,f.tool,f.temp,f.core,f.note,f.rid,f.spice);t.ingredients=cleanIngredients(nfIngredients(f));S.t.push(t);save();NF=null;sheet();render()},
 tmr:d=>{const t=S.t.find(x=>x.id===d.id);try{ac=ac||new AudioContext();ac.resume()}catch(e){}const n=Date.now();S.tm.push({id:uid(),name:t.name,tool:t.tool,temp:t.temp,core:t.core,spice:t.spice,note:t.note,rid:t.rid,start:n,end:n+t.dur*60000});save();render();tick();toast('Kokkaus käynnissä')},
 cplus:d=>{const x=S.tm.find(y=>y.id===d.id);x.end+=600000;x.fin=0;save();render();tick()},
 cdone:d=>{const x=S.tm.find(y=>y.id===d.id);if(!x)return;const n=Date.now(),e={id:uid(),t:x.name,tool:x.tool,temp:x.temp,core:x.core,spice:x.spice,rid:x.rid,d:n,min:Math.round((n-(x.start||n))/60000),est:x.end?Math.round((x.end-(x.start||n))/60000):0,rt:0,n:x.note||'',ph:[]};S.j.unshift(e);S.tm=S.tm.filter(y=>y!==x);save();tick();JE=e.id;sheet();render()},
@@ -362,7 +387,7 @@ delph:d=>{const r=O?cur():jcur();if(ask('p'+d.i)){r.ph.splice(+d.i,1);save();she
 star:d=>{const r=O?cur():jcur();r.rt=r.rt===+d.n?0:+d.n;save();sheet()},
 delr:d=>{if(ask('r'+d.id)){const r=S.r.find(x=>x.id===d.id);S.rm.push(r.t);S.r=S.r.filter(x=>x.id!==d.id);save();A.close()}}
 });
-document.addEventListener('change',e=>{const el=e.target,d=el.dataset;if(d.n==='f'&&NF)NF[d.f]=d.f==='h'||d.f==='m'?Math.max(0,+el.value||0):el.value;if(d.n==='j'){const j=jcur();if(j){j[d.f]=d.f==='d'?(new Date(el.value+'T12:00').getTime()||j.d):el.value;save()}}});
+document.addEventListener('change',e=>{const el=e.target,d=el.dataset;if(d.n==='f'&&NF)NF[d.f]=d.f==='h'||d.f==='m'?Math.max(0,+el.value||0):el.value;if(d.n==='j'){const j=jcur();if(j){j[d.f]=d.f==='d'?(el.value?new Date(el.value+'T12:00').getTime():null):el.value;save()}}});
 const UL=['g','kg','dl','l','ml','rkl','tl','kpl','prk','pkt','pss','ripaus','nokare','kynsi','sopivasti'];
 const ING='Jauheliha,Naudan jauheliha,Possun jauheliha,Kanan rintafilee,Kanan sisäfilee,Kanan paistileike,Broilerin koipireisi,Porsaan lapa,Kassleri,Pekoni,Makkara,Naudan ulkopaisti,Naudan sisäpaisti,Possun sisäfilee,Lohi,Kirjolohi,Katkarapu,Suola,Pippuri,Mustapippuri,Valkopippuri,Paprikajauhe,Savupaprika,Valkosipulijauhe,Sipulijauhe,Chilijauhe,Garam masala,Kumina,Kurkuma,Curry,Kaneli,Muskotti,Chili,Chilihiutaleet,Timjami,Rosmariini,Oregano,Basilika,Persilja,Tilli,Ruohosipuli,Korianteri,Laakerinlehti,Bolognese-mauste,Grillimauste,Sipuli,Punasipuli,Kevätsipuli,Salottisipuli,Valkosipuli,Inkivääri,Tomaatti,Kirsikkatomaatti,Tomaattimurska,Tomaattipyree,Kurkku,Paprika,Porkkana,Peruna,Bataatti,Kukkakaali,Parsakaali,Kesäkurpitsa,Munakoiso,Herkkusieni,Pinaatti,Salaatti,Maissi,Sitruuna,Lime,Omena,Banaani,Kerma,Ruokakerma,Kuohukerma,Maito,Voi,Kananmuna,Jogurtti,Turkkilainen jogurtti,Kermaviili,Creme fraiche,Tuorejuusto,Juustoraaste,Mozzarella,Parmesaani,Feta,Cheddar,Majoneesi,Ketsuppi,Sinappi,Dijon-sinappi,Soija,Hoisin,Sriracha,Sweet chili -kastike,Worcestershire,BBQ-kastike,Hunaja,Sokeri,Ruskea sokeri,Etikka,Valkoviinietikka,Omenaviinietikka,Oliiviöljy,Rypsiöljy,Sitruunaöljy,Vehnäjauho,Jauhot,Maizena,Leivinjauhe,Hiiva,Spagetti,Pasta,Lasagnelevy,Riisi,Basmatiriisi,Kuskus,Kookosmaito,Liemikuutio,Lihaliemi,Kasvisliemi,Punaviini,Valkoviini,Olut,Cashewpähkinä,Mantelit,Seesaminsiemen,Pekaanipähkinä,Leipä,Tortilla,Pita'.split(',');
 const mig=r=>{if(r.parts)return r;const ings=(r.i||'').split('\n').filter(Boolean).map(l=>{const m=l.match(/^([\d½¼¾][\d,.\-–½¼¾\/ ]*?)\s*(g|kg|dl|l|ml|cl|rkl|tl|kpl|prk|pkt|pss)?\s+(.+)$/);if(!m)return{n:l,a:'',u:''};const n=m[3];return{n:n[0].toUpperCase()+n.slice(1),a:m[1].trim(),u:m[2]||''}});r.parts=[{id:uid(),name:'',where:'',min:0,ings,text:r.s||''}];r.tot=r.tot||0;r.n=r.n||'';delete r.i;delete r.s;return r};
@@ -370,24 +395,24 @@ function scaleAmount(a,m){if(!a)return '';const z=String(a).trim().match(/^(\d+(
 function scalePreview(r,target){const mult=(Number(target)||Number(r.p)||1)/(Number(r.p)||1);return `<div class="cc"><b>Ainesmäärät · ${esc(target||r.p||1)} annosta</b>${(r.parts||[]).flatMap(p=>(p.ings||[]).filter(g=>g.n).map(g=>`<div style="padding:4px 0;border-bottom:1px solid var(--ln)">${esc(g.n)} <b>${esc(scaleAmount(g.a,mult))} ${esc(g.u||'')}</b></div>`)).join('')}</div>`}
 function rsheet(s){const r=cur();if(!r){s.className='';s.innerHTML='';return}
 const names=[...new Set([...ING,...(S.ing||[]),...S.r.flatMap(x=>x.parts.flatMap(p=>p.ings.map(i=>i.n)))])].filter(Boolean),e=S.j.filter(x=>x.rid===r.id).sort((a,b)=>b.d-a.d),f='data-k="rf" data-f=';
-const part=(p,pi)=>{const a=`data-pi="${pi}"`;return `<div class="pt"><div class="gr"><label>Osa<input data-k="pp" ${a} data-f="name" placeholder="esim. Kastike" value="${esc(p.name)}"></label><label>Missä<select data-k="pp" ${a} data-f="where"><option value=""></option>${TOOLS.map(o=>`<option${o===p.where?' selected':''}>${o}</option>`).join('')}</select></label><label>Aika (min)<input type="number" inputmode="numeric" data-k="pp" ${a} data-f="min" value="${esc(p.min||'')}"></label><label>Lämpö<input data-k="pp" ${a} data-f="temp" placeholder="120 °C" value="${esc(p.temp)}"></label><label>Sisälämpö<input data-k="pp" ${a} data-f="core" placeholder="70 °C" value="${esc(p.core)}"></label></div>
+const part=(p,pi)=>{const a=`data-pi="${pi}"`;return `<div class="pt"><div class="gr"><label>Osa<input data-k="pp" ${a} data-f="name" placeholder="esim. Kastike" value="${esc(p.name)}"></label><label>Missä<select data-k="pp" ${a} data-f="where"><option value=""></option>${TOOLS.map(o=>`<option${o===p.where?' selected':''}>${o}</option>`).join('')}</select></label><label>Aika (min)<input type="number" inputmode="numeric" data-k="pp" ${a} data-f="min" value="${esc(p.min||'')}"></label><label>Grillin, uunin tai levyn lämpö<input data-k="pp" ${a} data-f="temp" placeholder="120 °C" value="${esc(p.temp)}"></label><label>Ruoan sisälämpö<input data-k="pp" ${a} data-f="core" placeholder="70 °C" value="${esc(p.core)}"></label></div>
 ${p.ings.map((g,ii)=>{const b=`data-k="ig" ${a} data-ii="${ii}"`;return `<div class="ig"><input data-ac="ing" autocomplete="off" placeholder="Raaka-aine" ${b} data-f="n" value="${esc(g.n)}"><input inputmode="decimal" placeholder="Määrä" ${b} data-f="a" value="${esc(g.a)}"><select ${b} data-f="u"><option value="">yks.</option>${(g.u&&!UL.includes(g.u)?[...UL,g.u]:UL).map(u=>`<option${u===g.u?' selected':''}>${u}</option>`).join('')}</select><button data-a="deli" ${a} data-ii="${ii}" aria-label="Poista rivi">×</button></div>`}).join('')}
 <button data-a="addi" ${a}>+ Raaka-aine</button><label>Ohje<textarea rows="5" data-k="pp" ${a} data-f="text">${esc(p.text)}</textarea></label><button class="ghost" data-a="delp" ${a}>Poista osa</button></div>`};
 s.className='open';
 s.innerHTML=`<div class="sp"><div class="bar"><button data-a="close">‹ Takaisin</button><button class="pri" data-a="cookr">Kokkaa tämä</button></div>
-<input class="ti" ${f}"t" value="${esc(r.t)}"><div>${stars(r.rt)}</div><button class="go" data-a="recipeRead">Näytä valmistusohjeet</button>
+<input class="ti" ${f}"t" value="${esc(r.t)}">${recipeDates(r)?`<small class="recipe-date">${esc(recipeDates(r))}</small>`:''}<div>${stars(r.rt)}</div><button class="go" data-a="recipeRead">Näytä valmistusohjeet</button>
 ${prepHtml(prepItems('r:'+r.id),'r:'+r.id)}
 <div class="ph">${(r.ph||[]).map((p,i)=>`<img src="${esc(p)}" data-a="delph" data-i="${i}" alt="Ruoan kuva">`).join('')}<button class="add" data-a="addph">📷 Lisää kuva</button></div>
-<div class="gr"><label>Arvioitu valmistusaika koko ruoalle (min)<input type="number" inputmode="numeric" ${f}"tot" value="${esc(r.tot||'')}"></label><label>Arvosana (0–5)<input type="number" step="0.05" min="0" max="5" inputmode="decimal" ${f}"rt" value="${esc(r.rt||'')}"></label><label>Annoksia<input type="number" inputmode="numeric" ${f}"p" value="${esc(r.p||'')}"></label><label>Laske ainekset tähän annosmäärään<input type="number" min="1" inputmode="numeric" data-scale value="${esc(r.p||4)}"></label><div id="scale-preview" style="grid-column:1/3">${scalePreview(r,r.p||4)}</div><label>Lähde<input ${f}"src" value="${esc(r.src)}"></label><label>Linkki<input type="url" ${f}"link" value="${esc(r.link||'')}"></label><label>Kategoria<select ${f}"cat"><option value="">Ei luokiteltu</option>${['Grilli & Kamado','Weber','Uuni','Pääruoka','Lisuke','Kastike','Leivonta','Jälkiruoka','Arki'].map(c=>`<option${r.cat===c?' selected':''}>${c}</option>`).join('')}</select></label><label>Suosikki<select ${f}"fav"><option value="0"${!r.fav?' selected':''}>Ei</option><option value="1"${r.fav?' selected':''}>Kyllä ★</option></select></label></div>
-${e.length?`<small class="mu">Kokattu ${e.length} kertaa, viimeksi ${new Date(e[0].d).toLocaleDateString('fi-FI')}${(()=>{const m=e.filter(x=>x.min);return m.length?', toteutunut aika keskimäärin '+dh(m.reduce((a,x)=>a+x.min,0)/m.length*60):''})()}</small>`:''}
+<div class="gr"><label>Arvioitu valmistusaika koko ruoalle (min)<input type="number" inputmode="numeric" ${f}"tot" value="${esc(r.tot||'')}"></label><label>Arvosana (0–5)<input type="number" step="0.05" min="0" max="5" inputmode="decimal" ${f}"rt" value="${esc(r.rt||'')}"></label><label>Annoksia<input type="number" inputmode="numeric" ${f}"p" value="${esc(r.p||'')}"></label><label>Laske ainekset tähän annosmäärään<input type="number" min="1" inputmode="numeric" data-scale value="${esc(r.p||4)}"></label><div id="scale-preview" style="grid-column:1/3">${scalePreview(r,r.p||4)}</div><label>Valmistettu (valinnainen)<input type="date" ${f}"cookedOn" value="${esc(dateInputValue(r.cookedOn))}"></label><label>Lähde<input ${f}"src" value="${esc(r.src)}"></label><label>Linkki<input type="url" ${f}"link" value="${esc(r.link||'')}"></label><label>Kategoria<select ${f}"cat"><option value="">Ei luokiteltu</option>${['Grilli & Kamado','Weber','Uuni','Pääruoka','Lisuke','Kastike','Leivonta','Jälkiruoka','Arki'].map(c=>`<option${r.cat===c?' selected':''}>${c}</option>`).join('')}</select></label><label>Suosikki<select ${f}"fav"><option value="0"${!r.fav?' selected':''}>Ei</option><option value="1"${r.fav?' selected':''}>Kyllä ★</option></select></label></div>
+${e.length?`<small class="mu">Kokattu ${e.length} kertaa${recipeCookDate(r)?', viimeksi '+recipeCookDate(r):''}${(()=>{const m=e.filter(x=>x.min);return m.length?', toteutunut aika keskimäärin '+dh(m.reduce((a,x)=>a+x.min,0)/m.length*60):''})()}</small>`:''}
 <datalist id="il">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><datalist id="ul">${UL.map(u=>`<option value="${u}">`).join('')}</datalist>
 ${r.parts.map(part).join('')}<button class="go" data-a="addp">+ Lisää osa (kastike, lisuke...)</button>
 <label>Muistiinpanot<textarea rows="4" ${f}"n">${esc(r.n)}</textarea></label>
 <div class="ac"><button class="pri" data-a="sharer">Jaa resepti</button><button data-a="copyr">Kopioi resepti</button></div><button class="go" data-a="cookp">Lisää osat aikajanalle</button>${recipeHistory(r)}<button class="del" data-a="delr" data-id="${r.id}">Poista resepti</button></div>`}
-function jform(){const e=jcur();if(!e)return'';const n='data-n="j" data-f=',t=new Date(e.d),v=t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());
+function jform(){const e=jcur();if(!e)return'';const n='data-n="j" data-f=',v=dateInputValue(e.d);
 return `<div class="sp"><div class="bar"><button data-a="close">‹ Sulje</button>${S.r.some(r=>r.id===e.rid)?'<button data-a="journalOpenRecipe" class="pri" data-id="'+esc(e.rid)+'">Avaa resepti</button>':'<button class="pri" data-a="journalNewRecipe">Tallenna reseptiksi</button>'}<button data-a="delj" data-id="${e.id}">Poista</button></div><input class="ti" data-ac="rec" autocomplete="off" placeholder="Mitä tehtiin?" ${n}"t" value="${esc(e.t)}"><datalist id="rl">${S.r.map(r=>`<option value="${esc(r.t)}">`).join('')}</datalist><div>${stars(e.rt)}</div>
 <div class="gr"><label>Päivämäärä<input type="date" ${n}"d" value="${v}"></label><label>Arvosana (0–5)<input type="number" step="0.05" min="0" max="5" inputmode="decimal" ${n}"rt" value="${esc(e.rt||'')}"></label></div>
-<small class="mu">${e.est?'Arvio '+dh(e.est*60)+', ':''}${esc(e.tool||'')}${e.temp?', '+esc(e.temp):''}${e.core?', sisälämpö '+esc(e.core):''}${e.min?', kesti '+dh(e.min*60):''}</small>
+<small class="mu">${e.est?'Arvio '+dh(e.est*60)+', ':''}${esc(e.tool||'')}${e.temp?', grillin / uunin / levyn lämpö '+esc(e.temp):''}${e.core?', ruoan sisälämpö '+esc(e.core):''}${e.min?', kesti '+dh(e.min*60):''}</small>
 <div class="ph">${(e.ph||[]).map((p,i)=>`<img src="${esc(p)}" data-a="delph" data-i="${i}" alt="Ruoan kuva">`).join('')}<button class="add" data-a="addph">📷 Lisää kuva</button></div>
 <label>Mausteet<textarea rows="2" ${n}"spice">${esc(e.spice||'')}</textarea></label>
 <label>Arvostelu ja muistiinpanot: mikä onnistui, mitä muutetaan ensi kerralla?<textarea rows="5" ${n}"n">${esc(e.n)}</textarea></label></div>`}
@@ -403,7 +428,7 @@ jnew:()=>{const e={id:uid(),t:'',tool:'',d:Date.now(),rt:0,n:'',ph:[]};S.j.push(
 });
 document.addEventListener('input',e=>{if(e.target.dataset.scale!==undefined){const r=cur(),box=document.getElementById('scale-preview');if(r&&box)box.innerHTML=scalePreview(r,e.target.value)}});
 document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
-if(d.n==='j'){const j=jcur();if(j){if(d.f==='t'){const r=S.r.find(x=>x.t===el.value);if(r)j.rid=r.id}if(d.f==='rt')j.rt=Math.min(5,Math.max(0,parseFloat(el.value)||0));save();if(d.f==='rt'||d.f==='d')sheet()}return}
+if(d.n==='j'){const j=jcur();if(j){if(d.f==='t'){const matches=S.r.filter(x=>x.t===el.value);if(matches.length===1)j.rid=matches[0].id}if(d.f==='rt')j.rt=Math.min(5,Math.max(0,parseFloat(el.value)||0));save();if(d.f==='rt'||d.f==='d')sheet()}return}
 const r=O&&cur();if(!r||!d.k)return;
 if(d.k==='rf'){r[d.f]=d.f==='rt'?Math.min(5,Math.max(0,parseFloat(el.value)||0)):d.f==='p'||d.f==='tot'?+el.value||0:d.f==='fav'?el.value==='1':el.value;save();if(['rt','p','cat','fav'].includes(d.f))sheet()}
 const p=r.parts[d.pi];if(d.k==='pp'&&p){p[d.f]=d.f==='min'?+el.value||0:el.value;save()}
@@ -501,11 +526,11 @@ const cs=(x,n)=>{const st=x.start||n,el=Math.max(0,Math.round((n-st)/1000));if(!
 const TK=[...Array(12)].map((_,i)=>`<line x1="50" y1="9" x2="50" y2="${i%3?12:15}" transform="rotate(${i*30} 50 50)"/>`).join('');
 function cookCard(x){const s=cs(x,Date.now()),i=`data-id="${x.id}"`;
 return `<div class="cc${s.fin?' fin':''}" id="cc-${x.id}"><div class="ch"><svg class="dl" viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"/><circle class="pgc" id="rg-${x.id}" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="${276.5*(1-s.pc)}" transform="rotate(-90 50 50)"/>${TK}<line class="hand" id="hd-${x.id}" x1="50" y1="50" x2="50" y2="18" transform="rotate(${s.pc*360} 50 50)"/><circle class="hub" cx="50" cy="50" r="3.5"/></svg><div class="dt"><b>${TI[x.tool]||'🔧'} ${esc(x.name)}</b><span class="dg" id="dg-${x.id}">${s.main}</span><small id="el-${x.id}">${s.sub}</small></div></div>
-<small>${x.temp?'Lämpö '+esc(x.temp)+'. ':''}${x.core?'Tavoite '+esc(x.core)+'. ':''}${x.spice?'Mausteet: '+esc(x.spice):''}</small>
+<small>${x.temp?'Grillin / uunin / levyn lämpö '+esc(x.temp)+'. ':''}${x.core?'Ruoan sisälämpö '+esc(x.core)+'. ':''}${x.spice?'Mausteet: '+esc(x.spice):''}</small>
 <div class="ac"><button class="pri" data-a="cdone" ${i}>Valmis, tallenna päiväkirjaan</button>${x.end?`<button data-a="cplus" ${i}>+10 min</button>`:''}${x.rid?`<button data-a="open" data-id="${esc(x.rid)}">Resepti</button>`:''}<button data-a="tdel" ${i}>Peru</button></div></div>`}
 function liveDial(now){S.tm.forEach(x=>{const s=cs(x,now),g=id=>document.getElementById(id+'-'+x.id),d=g('dg');if(!d)return;d.textContent=s.main;g('el').textContent=s.sub;g('rg').setAttribute('stroke-dashoffset',276.5*(1-s.pc));g('hd').setAttribute('transform','rotate('+s.pc*360+' 50 50)')})}
 function tick(){const now=Date.now();let ch=false;S.tm.forEach(x=>{if(x.end&&!x.fin&&x.end<=now){x.fin=1;ch=true;alarm()}});if(ch){save();if(V==='k')render()}
-$('#tb').innerHTML=S.tm.map(x=>`<button class="tc${x.fin?' fin':''}" data-a="tgo">${esc(x.name)}<b>${x.end&&!x.fin?fmt(Math.max(0,Math.round((x.end-now)/1000))):fmt(Math.round((now-(x.start||now))/1000))}</b></button>`).join('');if(V==='k')liveDial(now)}
+$('#tb').innerHTML=S.tm.map(x=>`<button class="tc${x.fin?' fin':''}" data-a="tgo">${esc(x.name)}<b>${x.end&&!x.fin?fmt(Math.max(0,Math.round((x.end-now)/1000))):fmt(Math.round((now-(x.start||now))/1000))}</b></button>`).join('');if(V==='a')liveDial(now)}
 function ingNames(){return [...new Set([...ING,...(S.ing||[]),...S.r.flatMap(x=>x.parts.flatMap(p=>p.ings.map(i=>i.n)))])].filter(Boolean).sort((a,b)=>a.localeCompare(b,'fi'))}
 const rmsg=()=>document.querySelectorAll('.sg').forEach(x=>x.remove());
 function sug(el){rmsg();const q=el.value.trim().toLowerCase();if(!q)return;const src=el.dataset.ac==='ing'?ingNames():S.r.map(r=>r.t);const L=[...new Set(src)].filter(x=>x.toLowerCase().includes(q)&&x.toLowerCase()!==q).sort((a,b)=>(b.toLowerCase().startsWith(q)-a.toLowerCase().startsWith(q))||a.localeCompare(b,'fi')).slice(0,6);if(!L.length)return;const d=document.createElement('div');d.className='sg';d.innerHTML=L.map(x=>`<button type="button" data-a="pick" data-v="${esc(x)}">${esc(x)}</button>`).join('');(el.closest('.ig')||el.closest('label')||el).after(d);sgEl=el}
@@ -537,7 +562,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset;if(d.n==='
 A.filtercat=d=>{recipeCatFilter=d.cat||'';recipeFavOnly=false;render()};A.filterfav=()=>{recipeFavOnly=!recipeFavOnly;recipeCatFilter='';render()};
 A.shopcheck=d=>{if(shopSelected.has(d.id))shopSelected.delete(d.id);else shopSelected.add(d.id);render()};A.shopall=()=>{shopSelected=new Set(S.r.map(r=>r.id));render()};A.shopnone=()=>{shopSelected.clear();render()};A.shopcopy=async()=>{const lines=[];S.r.filter(r=>shopSelected.has(r.id)).forEach(r=>(r.parts||[]).forEach(p=>(p.ings||[]).forEach(g=>{if(g.n)lines.push('- '+g.n+' '+[g.a,g.u].filter(Boolean).join(' ')+' ('+r.t+')')})));(await cp('Ostoslista\n'+lines.join('\n')))?toast('Ostoslista kopioitu'):toast('Kopiointi ei onnistunut')};
 // Ruokakirja 2.1 – offline-first shared state, cook timeline and backups
-const VERSION='2.3.2';
+const VERSION='2.4.0';
 let db=null, persistChain=Promise.resolve(), restoring=false, eventDraft=null, photoBusy=false;
 const DBNAME='ruokakirja_local_v2';
 function openBook(){
@@ -574,15 +599,34 @@ function normaliseBook(){
  });
 }
 function brand(){return `<div class="brandbar"><img src="./icon.svg" alt=""><span>Ruokakirja</span><span class="version">v ${VERSION}</span></div>`}
+let activeSelected=null;
 const paths={
+ a:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/><path d="M9 2h6"/>',
  k:'<path d="M12 2c1 5-4 6-4 11 0 2 2 3 4 3-1-3 1-4 3-6 3 2 4 4 4 6a7 7 0 0 1-14 0c0-6 5-9 7-14z"/>',
  r:'<path d="M12 5c-3-3-7-3-10-2v16c4-1 7 0 10 2 3-2 6-3 10-2V3c-3-1-7-1-10 2zM12 5v16"/>',
  s:'<path d="M3 3h2l2 13h12l2-9H6"/><circle cx="9" cy="21" r="1"/><circle cx="18" cy="21" r="1"/>',
  j:'<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4M3 12h4M3 17h4M10 8h6M10 12h6"/>',
  m:'<circle cx="12" cy="12" r="3"/><path d="m9 3-.8 2.5L5.5 6 3 9l1.5 3L3 15l2.5 3 2.7.5L9 21h6l.8-2.5 2.7-.5 2.5-3-1.5-3L21 9l-2.5-3-2.7-.5L15 3z"/>'
 };
-function nav(){$('nav').innerHTML=[['k','Kokkaus'],['r','Reseptit'],['s','Ostokset'],['j','Päiväkirja'],['m','Asetukset']].map(([v,n])=>`<button data-a="nav" data-v="${v}"><svg viewBox="0 0 24 24" aria-hidden="true">${paths[v]}</svg>${n}</button>`).join('')}
-function render(){const f={r:rView,k:kView,j:jView,m:mView,s:shoppingView}[V]||kView;$('#v').innerHTML=brand()+(V!=='m'?'<div id="cloud-backup-reminder" hidden></div>':'')+f();cloud?.mount();document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',b.dataset.v===V);b.setAttribute('aria-current',b.dataset.v===V?'page':'false')});if(V==='k')liveDial(Date.now())}
+function nav(){$('nav').innerHTML=[['k','Kokkaus'],['a','Käynnissä'],['r','Reseptit'],['s','Ostokset'],['j','Päiväkirja'],['m','Asetukset']].map(([v,n])=>`<button data-a="nav" data-v="${v}"><svg viewBox="0 0 24 24" aria-hidden="true">${paths[v]}</svg>${n}${v==='a'?'<span class="nav-count" id="active-count" hidden></span>':''}</button>`).join('')}
+function render(){const f={r:rView,k:kView,a:activeView,j:jView,m:mView,s:shoppingView}[V]||kView;
+ const main=$('#v');main.classList.toggle('active-view',V==='a');main.innerHTML=brand()+(V!=='m'?'<div id="backup-banner">'+backupReminderHtml()+'</div>':'')+f();
+ document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',b.dataset.v===V);b.setAttribute('aria-current',b.dataset.v===V?'page':'false')});
+ const count=$('#active-count');if(count){const n=S.tm.filter(t=>!t.stopped).length;count.hidden=!n;count.textContent=n}
+ const x=V==='a'?selectedCook():null,tools=$('#active-actions');tools.hidden=!x||x.quick||!!x.stopped;
+ tools.innerHTML=tools.hidden?'':quickCookActions('t:'+x.id);
+ if(V==='a')liveDial(Date.now())
+}
+function selectedCook(){const x=S.tm.find(t=>t.id===activeSelected);if(x)return x;const y=S.tm.find(t=>!t.stopped)||S.tm[0];activeSelected=y?.id||null;return y}
+function openCook(id){activeSelected=id;V='a';render();window.scrollTo(0,0)}
+function quickCookActions(owner){return `<button data-a="eventnew" data-owner="${esc(owner)}">＋ Vaihe</button><button data-a="eventcamera" data-owner="${esc(owner)}">📷 Kuva</button><button data-a="eventtemp" data-owner="${esc(owner)}">🌡 Lämpö</button>`}
+function activeView(){const x=selectedCook(),running=S.tm.filter(t=>!t.stopped),stopped=S.tm.filter(t=>t.stopped);
+ const choices=[...running,...stopped].map(t=>`<button class="${t.id===x?.id?'pri':''}" data-a="selectCook" data-id="${esc(t.id)}">${esc(t.name)}<small>${t.stopped?'Pysäytetty':t.quick?'Pika-ajastin':'Kokkaus'}</small></button>`).join('');
+ return `<div class="sec-head"><h1>Käynnissä</h1><small>${running.length} aktiivista</small></div><div class="chips"><button data-a="nav" data-v="k">＋ Uusi kokkaus / ajastin</button><button data-a="wl">${wl?'✓ Näyttö päällä':'Pidä näyttö päällä'}</button></div>${choices?`<div class="active-chooser">${choices}</div>${cookCard(x)}`:'<p class="em">Ei käynnissä olevia kokkauksia. Aloita uusi Kokkaus-välilehdeltä.</p>'}`
+}
+A.selectCook=d=>openCook(d.id);
+A.tgo=d=>openCook(d.id);
+
 function setMode(){
  const R=document.documentElement;
  const dark=S.th.m==='dark'||(S.th.m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
@@ -616,17 +660,16 @@ function cookCard(x){
  const n=x.stopped||Date.now(),s=cs(x,n),id=esc(x.id),owner='t:'+id;
  const stopped=!!x.stopped;
  return `<div class="cc${!stopped&&s.fin?' fin':''}" id="cc-${id}"><div class="ch"><svg class="dl" viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"/><circle class="pgc" id="rg-${id}" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="${276.5*(1-s.pc)}" transform="rotate(-90 50 50)"/>${TK}<line class="hand" id="hd-${id}" x1="50" y1="50" x2="50" y2="18" transform="rotate(${s.pc*360} 50 50)"/><circle class="hub" cx="50" cy="50" r="3.5"/></svg><div class="dt"><b>${TI[x.tool]||'🍳'} ${esc(x.name)}</b><span class="dg" id="dg-${id}">${stopped?fmt(s.el):s.main}</span><small id="el-${id}">${stopped?'Peruttu · kulunut '+fmt(s.el):s.sub}</small></div></div>
- <small>${x.temp?'Lämpö '+esc(x.temp)+'. ':''}${x.core?'Tavoite '+esc(x.core)+'. ':''}${x.spice?'Mausteet: '+esc(x.spice):''}</small>
+ <small>${x.temp?'Grillin / uunin / levyn lämpö '+esc(x.temp)+'. ':''}${x.core?'Ruoan sisälämpö '+esc(x.core)+'. ':''}${x.spice?'Mausteet: '+esc(x.spice):''}</small>
  <div class="ac"><button class="pri" data-a="cdone" data-id="${id}">Valmis · tallenna päiväkirjaan</button>${!stopped&&x.end?`<button data-a="cplus" data-id="${id}">+10 min</button>`:''}${x.rid&&S.r.some(r=>r.id===x.rid)?`<button data-a="recipeRead" data-id="${esc(x.rid)}">Ohjeet</button>`:''}${!stopped?`<button data-a="cancelTimer" data-id="${id}">Peru kello</button>`:''}<button class="danger" data-a="tdel" data-id="${id}">Poista</button></div>
  <div class="eventbuttons"><button data-a="eventcamera" data-owner="${owner}">📷 Ota kuva</button><button data-a="eventgallery" data-owner="${owner}">▧ Lisää kuva</button><button data-a="eventnew" data-owner="${owner}">＋ Merkintä</button><button data-a="eventtemp" data-owner="${owner}">🌡 Kirjaa lämpö</button></div>
- ${btPanel(x)}${prepHtml(ensureCookIngredients(x),owner)}<div id="measure-chart-${id}">${tempChart(x)}</div><div id="measure-events-${id}">${eventsHtml(x.events,x.start,owner)}</div>
+ ${btPanel(x)}${prepHtml(ensureCookIngredients(x),owner)}<button class="go" data-a="editCookIngredients" data-owner="${owner}">＋ Muokkaa raaka-aineita</button><div id="measure-chart-${id}">${tempChart(x)}</div><div id="measure-events-${id}">${eventsHtml(x.events,x.start,owner)}</div>
  </div>`;
 }
 function kView(){
- const L=[...S.t].sort((a,b)=>b.off-a.off),running=S.tm.filter(t=>!t.stopped),stopped=S.tm.filter(t=>t.stopped);
- return `<div class="hero"><h1>Kokkaus</h1><p>Seuraa valmistumista, ota kuvia ja kirjaa grillauksen vaiheet.</p><div class="actiongrid"><button class="pri" data-a="recipepick">＋ Lisää ruoka resepteistä</button><button data-a="nfnew">＋ Oma ruoka / ajastin</button><button data-a="wl">${wl?'✓ Näyttö päällä':'Pidä näyttö päällä'}</button></div></div>
- ${quickPanel()}<div class="sec-head"><h2>Käynnissä</h2><small>${running.length} ajastinta / ruokaa</small></div>${running.length?running.map(cookCard).join(''):'<p class="em">Valitse resepti tai aloita oma ruoka. Aikajana alkaa, kun aloitat kokkauksen.</p>'}
- ${stopped.length?`<h2>Perutut ajastimet</h2>${stopped.map(cookCard).join('')}`:''}
+ const L=[...S.t].sort((a,b)=>b.off-a.off);
+ return `<div class="hero"><h1>Kokkaus</h1><p>Aloita ruoka tai ajastin, tai suunnittele aterian valmistusjärjestys. Seuranta löytyy Käynnissä-välilehdeltä.</p><div class="actiongrid"><button class="pri" data-a="recipepick">＋ Lisää ruoka resepteistä</button><button data-a="nfnew">＋ Oma ruoka / ajastin</button><button data-a="wl">${wl?'✓ Näyttö päällä':'Pidä näyttö päällä'}</button></div></div>
+ ${S.tm.length?`<button class="go" data-a="nav" data-v="a">Avaa käynnissä olevat (${S.tm.filter(t=>!t.stopped).length}) ›</button>`:''}${quickPanel()}
  <div class="planner"><h2>Aterian suunnitelma</h2><div class="ctl"><label>Syöntiaika<input type="time" data-g="eat" value="${esc(S.eat)}"></label><label>Annoksia<input type="number" min="1" inputmode="numeric" data-g="p" value="${esc(S.p)}"></label></div><div class="chips"><button data-a="planpick">＋ Lisää ruoka resepteistä</button><button data-a="own">＋ Oma vaihe</button></div><div class="tl">${L.length?L.map(t=>tk(t,eatMin())).join(''):'<small class="mu">Suunnittele usean ruoan aloitusajat samaa syöntiaikaa varten.</small>'}</div>${L.length?'<button class="ghost" data-a="clr">Tyhjennä suunnitelma</button>':''}</div>
  <p class="em">Ajastin säilyttää aloitusajan, vaikka näyttö olisi pois päältä. Taustahälytystä ei voida taata; käytä tarvittaessa myös puhelimen omaa hälytystä.</p>`;
 }
@@ -644,14 +687,14 @@ A.chooseRecipe=d=>{
 };
 A.nfnew=()=>{NF={t:'',tool:'Kamado',temp:'',core:'',spice:'',h:0,m:0,note:''};sheet()};
 A.nfgo=()=>{const f=NF;if(!f?.t?.trim())return toast('Kirjoita ensin ruoan nimi');const m=Math.max(0,(+f.h||0)*60+(+f.m||0)),n=Date.now();try{ac=ac||new AudioContext();ac.resume()}catch(e){}
- S.tm.push({id:uid(),name:f.t.trim(),tool:f.tool,temp:f.temp,core:f.core,spice:f.spice,note:f.note,rid:f.rid,start:n,end:m?n+m*60000:0,ingredients:ingredientsOf(S.r.find(r=>r.id===f.rid)),events:[makeEvent('Kokkaus aloitettu',n)]});save();NF=null;sheet();render();tick();
+ S.tm.push({id:uid(),name:f.t.trim(),tool:f.tool,temp:f.temp,core:f.core,spice:f.spice,note:f.note,rid:f.rid,start:n,end:m?n+m*60000:0,ingredients:cleanIngredients(nfIngredients(f)),events:[makeEvent('Kokkaus aloitettu',n)]});save();NF=null;sheet();openCook(S.tm.at(-1).id);tick();
 };
-A.tmr=d=>{const t=S.t.find(x=>x.id===d.id);if(!t)return;const n=Date.now();try{ac=ac||new AudioContext();ac.resume()}catch(e){}S.tm.push({id:uid(),name:t.name,tool:t.tool,temp:t.temp,core:t.core,spice:t.spice,note:t.note,rid:t.rid,start:n,end:+t.dur>0?n+t.dur*60000:0,ingredients:ingredientsOf(S.r.find(r=>r.id===t.rid)),events:[makeEvent('Kokkaus aloitettu',n)]});save();render();tick()};
+A.tmr=d=>{const t=S.t.find(x=>x.id===d.id);if(!t)return;const n=Date.now();try{ac=ac||new AudioContext();ac.resume()}catch(e){}S.tm.push({id:uid(),name:t.name,tool:t.tool,temp:t.temp,core:t.core,spice:t.spice,note:t.note,rid:t.rid,start:n,end:+t.dur>0?n+t.dur*60000:0,ingredients:Array.isArray(t.ingredients)?structuredClone(t.ingredients):ingredientsOf(S.r.find(r=>r.id===t.rid)),events:[makeEvent('Kokkaus aloitettu',n)]});save();openCook(S.tm.at(-1).id);tick()};
 A.cancelTimer=d=>{const x=S.tm.find(t=>t.id===d.id);if(!x||!confirm('Perutaanko tämän ruoan ajastin? Aikajana säilyy, kunnes poistat tai tallennat sen päiväkirjaan.'))return;x.stopped=Date.now();x.events.push(makeEvent('Ajastin peruttu',x.stopped));save();render();tick()};
 A.tdel=d=>{const x=S.tm.find(t=>t.id===d.id);if(!x||!confirm('Poistetaanko ajastin ja siihen liitetyt kuvat ja merkinnät?'))return;S.tm=S.tm.filter(t=>t!==x);save();render();tick();toast('Ajastin poistettu')};
 A.cdone=d=>{const x=S.tm.find(t=>t.id===d.id);if(!x)return;const n=x.stopped||Date.now(),events=[...x.events];if(!x.stopped)events.push(makeEvent('Kokkaus valmis',n));const e={id:uid(),t:x.name,rid:x.rid,tool:x.tool,temp:x.temp,core:x.core,spice:x.spice,d:n,start:x.start,min:Math.max(0,Math.round((n-x.start)/60000)),est:x.end?Math.round((x.end-x.start)/60000):0,rt:0,n:x.note||'',ph:[],ingredients:structuredClone(ensureCookIngredients(x)),events};S.j.unshift(e);S.tm=S.tm.filter(t=>t!==x);save();tick();JE=e.id;sheet();render()};
 function liveDial(now){S.tm.forEach(x=>{const s=cs(x,x.stopped||now),g=id=>document.getElementById(id+'-'+x.id);if(x.quick){const v=g('q-dg'),b=g('q-el');if(v)v.textContent=x.stopped?fmt(s.el):s.main;if(b)b.textContent=x.stopped?'Pysäytetty · kulunut '+fmt(s.el):s.sub;return}const d=g('dg');if(!d)return;d.textContent=x.stopped?fmt(s.el):s.main;g('el').textContent=x.stopped?'Peruttu · kulunut '+fmt(s.el):s.sub;g('rg').setAttribute('stroke-dashoffset',276.5*(1-s.pc));g('hd').setAttribute('transform','rotate('+s.pc*360+' 50 50)')})}
-function tick(){if(!S||restoring)return;btHousekeeping();autoWake();const now=Date.now();let ch=false;S.tm.forEach(x=>{if(!x.stopped&&x.end&&!x.fin&&x.end<=now){x.fin=1;x.events.push(makeEvent('Ajastimen tavoiteaika täynnä',x.end));ch=true;alarm()}});if(ch){save();if(V==='k'&&!eventDraft&&!O&&!NF&&!JE&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))render()}$('#tb').innerHTML=S.tm.filter(x=>!x.stopped).map(x=>`<button class="tc${x.fin?' fin':''}" data-a="tgo">${esc(x.name)}<b>${x.end&&!x.fin?fmt(Math.max(0,Math.round((x.end-now)/1000))):fmt(Math.max(0,Math.round((now-x.start)/1000)))}</b></button>`).join('');if(V==='k')liveDial(now)}
+function tick(){if(!S||restoring)return;btHousekeeping();autoWake();const now=Date.now();let ch=false;S.tm.forEach(x=>{if(!x.stopped&&x.end&&!x.fin&&x.end<=now){x.fin=1;x.events.push(makeEvent('Ajastimen tavoiteaika täynnä',x.end));ch=true;alarm()}});if(ch){save();if(V==='a'&&!eventDraft&&!O&&!NF&&!JE&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))render()}$('#tb').innerHTML=S.tm.filter(x=>!x.stopped).map(x=>`<button class="tc${x.fin?' fin':''}" data-a="tgo" data-id="${esc(x.id)}">${esc(x.name)}<b>${x.end&&!x.fin?fmt(Math.max(0,Math.round((x.end-now)/1000))):fmt(Math.max(0,Math.round((now-x.start)/1000)))}</b></button>`).join('');if(V==='a')liveDial(now)}
 function draftEvent(owner,id=null){const x=getOwner(owner);if(!x)return false;const e=id?(x.events||[]).find(e=>e.id===id):null;if(id&&!e)return false;eventDraft={kind:'event',owner,id,at:e?.at||Date.now(),title:e?.title||'',photo:e?.photo||'',grillTemp:e?.grillTemp??'',coreTemp:e?.coreTemp??''};return true}
 A.eventnew=d=>{if(draftEvent(d.owner))sheet()};
 A.editEvent=d=>{if(draftEvent(d.owner,d.id))sheet()};
@@ -666,17 +709,29 @@ document.addEventListener('input',e=>{if(eventDraft?.kind==='event'&&e.target.id
 document.addEventListener('change',async e=>{if(!['eventCamera','eventGallery'].includes(e.target.id))return;const file=e.target.files?.[0],d=eventDraft;e.target.value='';if(!file||d?.kind!=='event')return;photoBusy=true;try{const data=await shrink(file);if(eventDraft!==d)return;d.photo=data;sheet()}catch(err){toast('Kuvaa ei voitu avata')}finally{photoBusy=false}});
 function sheet(){
  const s=$('#sh');
- if(eventDraft){s.className='open';if(eventDraft.kind==='convert'){s.innerHTML=convertSheet(eventDraft);return}if(eventDraft.kind==='read'){const r=S.r.find(x=>x.id===eventDraft.recipeId);if(r){s.innerHTML=recipeReadMode(r);return}eventDraft=null;return sheet()}if(eventDraft.kind==='pick'){s.innerHTML=`<div class="sp"><div class="bar"><button data-a="cancelDraft">‹ Takaisin</button></div><h1>Valitse resepti</h1><input type="search" id="recipePickerSearch" placeholder="Hae reseptiä"><div id="recipePickerList" style="display:grid;gap:8px;margin-top:12px">${[...S.r].sort((a,b)=>a.t.localeCompare(b.t,'fi')).map(r=>`<button style="text-align:left" data-a="chooseRecipe" data-id="${esc(r.id)}">${esc(r.t)}${r.tot?' · '+esc(r.tot)+' min':''}</button>`).join('')}</div></div>`;return}
+ if(eventDraft){s.className='open';if(eventDraft.kind==='ingredients'){s.innerHTML=ingredientsSheet(eventDraft);return}if(eventDraft.kind==='convert'){s.innerHTML=convertSheet(eventDraft);return}if(eventDraft.kind==='read'){const r=S.r.find(x=>x.id===eventDraft.recipeId);if(r){s.innerHTML=recipeReadMode(r);return}eventDraft=null;return sheet()}if(eventDraft.kind==='pick'){s.innerHTML=`<div class="sp"><div class="bar"><button data-a="cancelDraft">‹ Takaisin</button></div><h1>Valitse resepti</h1><input type="search" id="recipePickerSearch" placeholder="Hae reseptiä"><div id="recipePickerList" style="display:grid;gap:8px;margin-top:12px">${[...S.r].sort((a,b)=>a.t.localeCompare(b.t,'fi')).map(r=>`<button style="text-align:left" data-a="chooseRecipe" data-id="${esc(r.id)}">${esc(recipeChoice(r))}${r.tot?' · '+esc(dh(r.tot*60)):''}</button>`).join('')}</div></div>`;return}
  const d=eventDraft,x=getOwner(d.owner);s.innerHTML=`<div class="sp"><div class="bar"><button data-a="cancelDraft">‹ Peruuta</button><button class="pri" data-a="saveEvent">Tallenna</button></div><h1>${d.id?'Muokkaa merkintää':'Uusi merkintä'}</h1><small class="mu">${esc(x?.name||x?.t||'')} · ${new Date(d.at).toLocaleString('fi-FI')}</small><label>Tapahtuma<textarea id="eventTitle" rows="3" placeholder="Esim. liha grilliin, sisälämpö 65 °C">${esc(d.title)}</textarea></label>${tempFields(d)}${d.photo?`<img style="width:100%;border-radius:16px;margin-top:14px;max-height:380px;object-fit:contain" src="${esc(d.photo)}" alt="Esikatselu"><button data-a="clearDraftPhoto">Poista kuva</button>`:''}<div class="eventbuttons"><button data-a="cameraDraft">📷 Ota kuva</button><button data-a="galleryDraft">▧ Valitse kuva</button></div></div>`;return}
  if(AQ){s.className='open';s.innerHTML=aform();return}if(XT){s.className='open';s.innerHTML=xform();return}if(NF){s.className='open';s.innerHTML=nform();return}if(JE){s.className='open';s.innerHTML=jform();const j=jcur();if(j){const sp=s.querySelector('.sp');sp.insertAdjacentHTML('beforeend',recipeActions(j));if(j.start||j.events?.length)sp.insertAdjacentHTML('beforeend',showEvents(j,'j:'+j.id,j.start||j.events[0].at))}return}rsheet(s);
 }
 function backupPayload(){return JSON.stringify(S)}
-const cloud=window.CloudBackup?.create({appId:'ruokakirja',label:'Ruokakirja',ext:'json',mime:'application/json',
- createBackup:async()=>{if(restoring||!S)throw Error('Odota, että Ruokakirja on valmis.');return new Blob([backupPayload()],{type:'application/json'})},
- restoreBackup:async file=>{if(V!=='m'||restoring)throw Error('Palaa asetuksiin ja kokeile palautusta uudelleen.');return await restoreText(await file.text())},
- openSettings:()=>{V='m';render()},hasData:()=>!!(S?.r?.length||S?.j?.length||S?.tm?.length)});
+// Device-local reminder. Export alone does not prove a safe off-device copy.
+const BACKUP_PREFIX='cloud-backup-v1:ruokakirja:';
+const backupRead=(k,f='')=>{try{return localStorage.getItem(BACKUP_PREFIX+k)??f}catch{return f}};
+function backupWrite(k,v){try{localStorage.setItem(BACKUP_PREFIX+k,String(v));return true}catch{return false}}
+function backupRemove(k){try{localStorage.removeItem(BACKUP_PREFIX+k)}catch{}}
+function backupLast(){const n=Number(backupRead('last','0'));return Number.isFinite(n)&&n>0&&n<=Date.now()?n:0}
+function backupDays(){const n=Number(backupRead('days','7'));return [0,1,3,7,14,30].includes(n)?n:7}
+function backupDue(){const n=backupDays();const last=backupLast();return n>0&&!!(S?.r?.length||S?.j?.length||S?.tm?.length)&&Date.now()>=(Number(backupRead('snooze','0'))||0)&&(!last||Date.now()-last>=n*86400000)}
+function backupReminderHtml(){if(!backupDue())return '';return `<section class="backup-reminder"><strong>☁ Varmuuskopio kannattaa tehdä</strong><p>${backupLast()?'Edellisestä vahvistetusta varmuuskopiosta on kulunut vähintään '+backupDays()+' päivää.':'Tämän puhelimen ulkopuolelle tallennettua kopiota ei ole vielä vahvistettu.'}</p><div class="ac"><button class="pri" data-a="backupSettings">Varmuuskopiointi</button><button data-a="backupTomorrow">Huomenna</button></div></section>`}
+function backupReminderSettings(){return `<h3>Varmuuskopiointimuistutus</h3><p class="mu">${backupLast()?'Viimeksi vahvistettu varmuuskopio: '+new Date(backupLast()).toLocaleString('fi-FI'):'Ei vielä vahvistettua varmuuskopiota.'}</p><p class="mu">Lataa varmuuskopio ja kopioi tiedosto esimerkiksi Driveen tai toiselle laitteelle. Tarkista, että tiedosto näkyy siellä, ja vahvista sitten tallennus. Pelkkä tiedoston lataaminen puhelimeen ei nollaa muistutusta.</p><button class="go" data-a="backupConfirmed">✓ Varmuuskopio tallennettu pilveen / muualle</button><label>Muistutus sovelluksen avatessa<select id="backupDays">${[0,1,3,7,14,30].map(n=>`<option value="${n}"${n===backupDays()?' selected':''}>${n?n+' päivän välein':'Ei muistutusta'}</option>`).join('')}</select></label>`}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&!restoring){const banner=$('#backup-banner');if(banner)banner.innerHTML=backupReminderHtml()}});
+A.backupSettings=()=>{V='m';render();window.scrollTo(0,0);setTimeout(()=>$('#backupSection')?.scrollIntoView({block:'start'}),0)};
+A.backupTomorrow=()=>{if(!backupWrite('snooze',Date.now()+86400000))return toast('Muistutusta ei voitu siirtää');render()};
+A.backupConfirmed=()=>{if(!confirm('Onko Ruokakirjan tuore varmuuskopio varmasti tallennettu tämän puhelimen ulkopuolelle ja tarkistettu?'))return;if(!backupWrite('last',Date.now()))return toast('Vahvistusta ei voitu tallentaa');backupRemove('snooze');render();toast('Varmuuskopio vahvistettu')};
+document.addEventListener('change',e=>{if(e.target.id!=='backupDays')return;const n=Number(e.target.value);if(![0,1,3,7,14,30].includes(n)||!backupWrite('days',n))return toast('Muistutusasetusta ei voitu tallentaa');backupRemove('snooze');render()});
 
-A.exportbackup=()=>{try{const file=new Blob([backupPayload()],{type:'application/json'}),url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download='Ruokakirja-varmuuskopio-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Varmuuskopio luotu')}catch(e){toast('Varmuuskopiota ei voitu luoda')}};
+
+A.exportbackup=()=>{try{const file=new Blob([backupPayload()],{type:'application/json'}),url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download='Ruokakirja-varmuuskopio-'+new Date().toISOString().slice(0,19).replace('T','_').replaceAll(':','-')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Varmuuskopio luotu. Kopioi tiedosto vielä puhelimen ulkopuolelle.')}catch(e){toast('Varmuuskopiota ei voitu luoda')}};
 function checkedBackup(raw){
  const j=JSON.parse(raw);const obj=x=>x&&typeof x==='object'&&!Array.isArray(x),safeid=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]+$/.test(x);
  const text=x=>x==null||typeof x==='string'||typeof x==='number'||typeof x==='boolean';
@@ -688,7 +743,7 @@ function checkedBackup(raw){
  const ingredient=x=>obj(x)&&typeof x.n==='string'&&['key','a','u','part'].every(k=>text(x[k]));
  const rec=x=>obj(x)&&safeid(x.id)&&typeof x.t==='string'&&optional(x.revisions,v=>arr(v,revision))&&optional(x.prep,v=>arr(v,ingredient))&&optional(x.ph,v=>arr(v,photo))&&optional(x.parts,v=>arr(v,part))&&optional(x.i,v=>typeof v==='string')&&optional(x.s,v=>typeof v==='string');
  const tm=x=>obj(x)&&safeid(x.id)&&typeof x.name==='string'&&optional(x.events,v=>arr(v,ev))&&optional(x.ingredients,v=>arr(v,ingredient));
- const journal=x=>obj(x)&&safeid(x.id)&&typeof x.t==='string'&&Number.isFinite(+x.d)&&optional(x.ingredients,v=>arr(v,ingredient))&&optional(x.ph,v=>arr(v,photo))&&optional(x.events,v=>arr(v,ev));
+ const journal=x=>obj(x)&&safeid(x.id)&&typeof x.t==='string'&&optional(x.d,v=>Number.isFinite(+v))&&optional(x.ingredients,v=>arr(v,ingredient))&&optional(x.ph,v=>arr(v,photo))&&optional(x.events,v=>arr(v,ev));
  if(!obj(j)||!arr(j.r,rec)||!optional(j.t,v=>arr(v,tm))||!optional(j.tm,v=>arr(v,tm))||!optional(j.j,v=>arr(v,journal))||!optional(j.rm,v=>arr(v,x=>typeof x==='string'))||!optional(j.ing,v=>arr(v,x=>typeof x==='string'))||!optional(j.eat,v=>typeof v==='string'&&/^\d{2}:\d{2}$/.test(v))||!optional(j.q,v=>typeof v==='string'))throw new Error('Virheellinen rakenne');
  return j;
 }
@@ -704,7 +759,7 @@ async function restoreText(raw){
 A.restorebackup=()=>$('#restoreFile').click();
 A.imp=()=>restoreText($('#bk')?.value||'');
 document.addEventListener('change',async e=>{if(e.target.id!=='restoreFile')return;const f=e.target.files?.[0];e.target.value='';if(f)try{await restoreText(await f.text())}catch(e){toast('Tiedostoa ei voitu lukea')}});
-function mView(){return `<h1>Asetukset</h1>${themes()}<section id="cloud-backup-panel"></section><div class="settingscard"><h2>Varmuuskopio ja palautus</h2><p class="mu">Koko kirja tallennetaan tiedostoon: reseptit, kuvat, aikajanat, päiväkirja, ajastimet ja asetukset. Säilytä kopio esimerkiksi Google Drivessa.</p><div class="backup-actions"><button class="pri" data-a="exportbackup">↓ Tallenna varmuuskopio (JSON)</button><button data-a="restorebackup">↑ Palauta varmuuskopiosta</button><button data-a="cpbk">Kopioi varmuuskopio tekstinä</button></div><details><summary>Palauta vanha tekstivarmuuskopio</summary><label>Liitä varmuuskopio<textarea id="bk" rows="4" placeholder="Liitä kopioitu JSON tähän"></textarea></label><button data-a="imp">Palauta tekstistä</button></details><p class="mu">Tallennuspaikka: ${db?'puhelimen paikallinen tietokanta':'puhelimen selaintallennus'}. Pilvivarmuuskopiot ovat erillisiä, eikä puhelinten välillä ole automaattista synkronointia.</p></div><div class="settingscard"><h2>Reseptien jakaminen</h2><p>Jaa resepti sen omalta sivulta. Vastaanottaja kopioi viestin ja käyttää Reseptit-näkymän Tuo resepti tekstistä -toimintoa. Kuvia ei lisätä tekstijakoon.</p></div><h2>Lihojen lämpötilat</h2><table>${MEAT.map(r=>`<tr><td>${r[0]}<small>${r[2]}</small></td><td>${r[1]}</td></tr>`).join('')}</table><p class="em">Ohjearvoja. Tarkista aina pakkauksen ohje ja käytä lihalämpömittaria.</p><p class="mu">Ruokakirja ${VERSION} · paikallinen offline-versio</p>`}
+function mView(){return `<h1>Asetukset</h1>${themes()}<div class="settingscard" id="backupSection"><h2>Varmuuskopio ja palautus</h2><p class="mu">Koko kirja tallennetaan tiedostoon: reseptit, kuvat, aikajanat, päiväkirja, ajastimet ja asetukset. Säilytä kopio esimerkiksi Google Drivessa.</p><div class="backup-actions"><button class="pri" data-a="exportbackup">↓ Tallenna varmuuskopio (JSON)</button><button data-a="restorebackup">↑ Palauta varmuuskopiosta</button><button data-a="cpbk">Kopioi varmuuskopio tekstinä</button></div><details><summary>Palauta vanha tekstivarmuuskopio</summary><label>Liitä varmuuskopio<textarea id="bk" rows="4" placeholder="Liitä kopioitu JSON tähän"></textarea></label><button data-a="imp">Palauta tekstistä</button></details>${backupReminderSettings()}<p class="mu">Tallennuspaikka: ${db?'puhelimen paikallinen tietokanta':'puhelimen selaintallennus'}. Sovellus ei lähetä tietoja pilvipalveluun. Kopioi varmuuskopiot itse turvalliseen paikkaan.</p></div><div class="settingscard"><h2>Reseptien jakaminen</h2><p>Jaa resepti sen omalta sivulta. Vastaanottaja kopioi viestin ja käyttää Reseptit-näkymän Tuo resepti tekstistä -toimintoa. Kuvia ei lisätä tekstijakoon.</p></div><h2>Lihojen lämpötilat</h2><table>${MEAT.map(r=>`<tr><td>${r[0]}<small>${r[2]}</small></td><td>${r[1]}</td></tr>`).join('')}</table><p class="em">Ohjearvoja. Tarkista aina pakkauksen ohje ja käytä lihalämpömittaria.</p><p class="mu">Ruokakirja ${VERSION} · paikallinen offline-versio</p>`}
 async function boot(){
  $('#v').innerHTML='<p class="em">Avataan reseptikirjaa…</p>';
  // Do not write or seed before migration has read the saved state.
@@ -722,7 +777,7 @@ async function boot(){
   const ok=await save();if(!ok)throw new Error('Paikallista tallennusta ei voitu varmistaa');
   if(db){try{localStorage.setItem('ruokakirja_idb_ready','1')}catch(e){}}
   applyTheme();nav();document.querySelector('nav').hidden=false;render();tick();setInterval(tick,1000);
-  navigator.storage?.persist?.().catch(()=>{});
+  navigator.storage?.persist?.().catch(()=>{});btResume();
  }catch(e){console.error(e);$('#v').innerHTML='<h1>Reseptikirjaa ei voitu avata</h1><p class="em">Tietoja ei korvattu. Sulje muut Ruokakirjan ikkunat ja yritä uudelleen.</p><button class="pri" data-a="reload">Yritä uudelleen</button>';document.querySelector('nav').hidden=true}
 }
 A.reload=()=>location.reload();
@@ -769,18 +824,33 @@ A.quickStart=d=>{
  const now=Date.now(),name=$('#quickName')?.value.trim()||'Pika-ajastin';
  try{ac=ac||new AudioContext();ac.resume()}catch(e){}
  S.tm.push({id:uid(),quick:true,name,tool:'',temp:'',core:'',spice:'',note:'',start:now,end:mins?now+mins*60000:0,events:[makeEvent('Ajanotto aloitettu',now)],ingredients:[]});
- save();render();tick();
+ save();openCook(S.tm.at(-1).id);tick();
 };
 function quickCard(x){
  const s=cs(x,x.stopped||Date.now()),id=esc(x.id),stopped=!!x.stopped;
- return `<div class="cc quickcard${!stopped&&s.fin?' fin':''}"><div class="dt"><b>⏱ ${esc(x.name)}</b><span class="dg" id="q-dg-${id}">${stopped?fmt(s.el):s.main}</span><small id="q-el-${id}">${stopped?'Pysäytetty · kulunut '+fmt(s.el):s.sub}</small></div><div class="ac">${stopped?'':`<button class="pri" data-a="quickStop" data-id="${id}">Pysäytä</button>`}${!stopped&&x.end?`<button data-a="cplus" data-id="${id}">+10 min</button>`:''}<button data-a="quickConvert" data-id="${id}">Muuta kokkaukseksi</button><button class="danger" data-a="tdel" data-id="${id}">Poista</button></div></div>`;
+ return `<div class="cc quickcard${!stopped&&s.fin?' fin':''}" id="cc-${id}"><div class="dt"><b>⏱ ${esc(x.name)}</b><span class="dg" id="q-dg-${id}">${stopped?fmt(s.el):s.main}</span><small id="q-el-${id}">${stopped?'Pysäytetty · kulunut '+fmt(s.el):s.sub}</small></div><div class="ac">${stopped?'':`<button class="pri" data-a="quickStop" data-id="${id}">Pysäytä</button>`}${!stopped&&x.end?`<button data-a="cplus" data-id="${id}">+10 min</button>`:''}<button data-a="quickConvert" data-id="${id}">Muuta kokkaukseksi</button><button class="danger" data-a="tdel" data-id="${id}">Poista</button></div></div>`;
 }
 A.quickStop=d=>{const x=S.tm.find(t=>t.id===d.id);if(!x||x.stopped)return;x.stopped=Date.now();x.events.push(makeEvent('Ajanotto pysäytetty',x.stopped));save();render();tick()};
 A.quickConvert=d=>{const x=S.tm.find(t=>t.id===d.id);if(!x)return;eventDraft={kind:'convert',timerId:x.id,title:x.name,tool:x.tool||'Kamado',recipeId:''};sheet()};
 A.saveConvert=()=>{const d=eventDraft;if(d?.kind!=='convert')return;const x=S.tm.find(t=>t.id===d.timerId);if(!x)return A.cancelDraft();const r=S.r.find(t=>t.id===d.recipeId);x.name=d.title.trim()||r?.t||x.name;x.tool=d.tool;x.quick=false;if(r){x.rid=r.id;x.ingredients=ingredientsOf(r)}else x.ingredients=x.ingredients||[];x.events.push(makeEvent('Muutettu kokkaukseksi',Date.now()));save();eventDraft=null;sheet();render();tick()};
-function convertSheet(d){return `<div class="sp"><div class="bar"><button data-a="cancelDraft">‹ Peruuta</button><button class="pri" data-a="saveConvert">Tallenna</button></div><h1>Muuta kokkaukseksi</h1><p class="mu">Alkuperäinen aloitusaika ja ajastin säilyvät.</p><label>Ruoan nimi<input id="convertTitle" value="${esc(d.title)}"></label><label>Valmistustapa<select id="convertTool">${TOOLS.map(t=>`<option${t===d.tool?' selected':''}>${esc(t)}</option>`).join('')}</select></label><label>Liitä resepti (valinnainen)<select id="convertRecipe"><option value="">Ei reseptiä</option>${sortedRecipes(S.r).map(r=>`<option value="${esc(r.id)}"${r.id===d.recipeId?' selected':''}>${esc(r.t)}</option>`).join('')}</select></label></div>`}
+function convertSheet(d){return `<div class="sp"><div class="bar"><button data-a="cancelDraft">‹ Peruuta</button><button class="pri" data-a="saveConvert">Tallenna</button></div><h1>Muuta kokkaukseksi</h1><p class="mu">Alkuperäinen aloitusaika ja ajastin säilyvät.</p><label>Ruoan nimi<input id="convertTitle" value="${esc(d.title)}"></label><label>Valmistustapa<select id="convertTool">${TOOLS.map(t=>`<option${t===d.tool?' selected':''}>${esc(t)}</option>`).join('')}</select></label><label>Liitä resepti (valinnainen)<select id="convertRecipe"><option value="">Ei reseptiä</option>${sortedRecipes(S.r).map(r=>`<option value="${esc(r.id)}"${r.id===d.recipeId?' selected':''}>${esc(recipeChoice(r))}</option>`).join('')}</select></label></div>`}
 document.addEventListener('input',e=>{if(eventDraft?.kind==='convert'&&e.target.id==='convertTitle')eventDraft.title=e.target.value});
 document.addEventListener('change',e=>{if(eventDraft?.kind!=='convert')return;if(e.target.id==='convertTool')eventDraft.tool=e.target.value;if(e.target.id==='convertRecipe'){eventDraft.recipeId=e.target.value;const r=S.r.find(x=>x.id===e.target.value);if(r&&eventDraft.title==='Pika-ajastin'){eventDraft.title=r.t;sheet()}}});
+function newCookIngredient(){return {key:uid(),n:'',a:'',u:'',part:'',done:false}}
+function nfIngredients(f){if(!Array.isArray(f.ingredients))f.ingredients=ingredientsOf(S.r.find(r=>r.id===f.rid));return f.ingredients}
+function cleanIngredients(items){return (items||[]).filter(g=>String(g.n||'').trim()).map(g=>({...g,n:String(g.n||'').trim(),a:String(g.a||'').trim(),u:String(g.u||'').trim()}))}
+function cookIngredientEditor(items,mode){
+ const rows=items.map((g,i)=>`<div class="ig"><input aria-label="Raaka-aine" data-ac="ing" autocomplete="off" placeholder="Raaka-aine" data-cook-ing="${mode}" data-i="${i}" data-f="n" value="${esc(g.n)}"><input aria-label="Määrä" inputmode="decimal" placeholder="Määrä" data-cook-ing="${mode}" data-i="${i}" data-f="a" value="${esc(g.a)}"><select aria-label="Yksikkö" data-cook-ing="${mode}" data-i="${i}" data-f="u"><option value="">yks.</option>${(g.u&&!UL.includes(g.u)?[...UL,g.u]:UL).map(u=>`<option value="${esc(u)}"${u===g.u?' selected':''}>${esc(u)}</option>`).join('')}</select><button data-a="cookIngDelete" data-mode="${mode}" data-i="${i}" aria-label="Poista raaka-aine">×</button></div>`).join('');
+ return `<section class="nf-ingredients"><h2>Raaka-aineet</h2>${rows}<button type="button" class="go" data-a="cookIngAdd" data-mode="${mode}">＋ Lisää raaka-aine</button></section>`
+}
+function editIngredientList(mode){if(mode==='nf'&&NF)return nfIngredients(NF);if(mode==='active'&&eventDraft?.kind==='ingredients')return eventDraft.items;return null}
+A.cookIngAdd=d=>{const list=editIngredientList(d.mode);if(!list)return;list.push(newCookIngredient());sheet();setTimeout(()=>document.querySelector('[data-cook-ing="'+d.mode+'"][data-i="'+(list.length-1)+'"][data-f="n"]')?.focus(),40)};
+A.cookIngDelete=d=>{const list=editIngredientList(d.mode);if(!list||!list[Number(d.i)])return;list.splice(Number(d.i),1);sheet()};
+function cookIngredientChange(e){const el=e.target,d=el.dataset;if(!d?.cookIng)return;const item=editIngredientList(d.cookIng)?.[Number(d.i)];if(item&&['n','a','u'].includes(d.f))item[d.f]=el.value}
+document.addEventListener('input',cookIngredientChange);document.addEventListener('change',cookIngredientChange);
+A.editCookIngredients=d=>{const x=getOwner(d.owner);if(!x)return;eventDraft={kind:'ingredients',owner:d.owner,items:structuredClone(ensureCookIngredients(x))};sheet()};
+A.saveCookIngredients=()=>{const d=eventDraft;if(d?.kind!=='ingredients')return;const x=getOwner(d.owner);if(!x)return A.cancelDraft();x.ingredients=cleanIngredients(d.items);eventDraft=null;prepOpen.add(d.owner);save();sheet();render();toast('Raaka-aineet tallennettu')};
+function ingredientsSheet(d){return `<div class="sp"><div class="bar"><button data-a="cancelDraft">‹ Peruuta</button><button class="pri" data-a="saveCookIngredients">Tallenna</button></div><h1>Raaka-aineet</h1>${cookIngredientEditor(d.items,'active')}</div>`}
 function ingredientsOf(r){
  if(!r)return [];
  return (r.parts||[]).flatMap((p,pi)=>(p.ings||[]).filter(g=>String(g.n||'').trim()).map((g,ii)=>({key:(p.id||pi)+'-'+ii,n:String(g.n||''),a:String(g.a||''),u:String(g.u||''),part:String(p.name||''),done:false})));
@@ -801,11 +871,11 @@ document.addEventListener('change',e=>{const el=e.target;if(el.dataset?.ingredie
 A.resetPrep=d=>{const items=prepItems(d.owner);if(!items)return;items.forEach(x=>x.done=false);save();prepOpen.add(d.owner);sheet();render()};
 function temperatureValue(v){if(v===undefined||v===null||String(v).trim()==='')return null;const n=Number(String(v).trim().replace(',','.'));return Number.isFinite(n)&&n>=-50&&n<=600?Math.round(n*10)/10:NaN}
 function temperatureRows(x){return (x.events||[]).filter(e=>e.grillTemp!=null||e.coreTemp!=null).sort((a,b)=>a.at-b.at)}
-function readingTags(e){const g=temperatureValue(e.grillTemp),c=temperatureValue(e.coreTemp);return (Number.isFinite(g)||Number.isFinite(c))?`<div class="readingtags">${Number.isFinite(g)?`<span class="readingtag">Grilli / uuni ${fr(g)} °C</span>`:''}${Number.isFinite(c)?`<span class="readingtag">Sisälämpö ${fr(c)} °C</span>`:''}</div>`:''}
+function readingTags(e){const g=temperatureValue(e.grillTemp),c=temperatureValue(e.coreTemp);return (Number.isFinite(g)||Number.isFinite(c))?`<div class="readingtags">${Number.isFinite(g)?`<span class="readingtag">Grilli / uuni / levy ${fr(g)} °C</span>`:''}${Number.isFinite(c)?`<span class="readingtag">Ruoan sisälämpö ${fr(c)} °C</span>`:''}</div>`:''}
 function tempChart(x){
  const rows=temperatureRows(x).filter(e=>Number.isFinite(+e.at)&&(Number.isFinite(temperatureValue(e.grillTemp))||Number.isFinite(temperatureValue(e.coreTemp))));
  if(!rows.length)return '';
- const series=[['grillTemp','Grilli / uuni','var(--hot)'],['coreTemp','Sisälämpö','var(--ac)']].map(([k,label,color])=>({k,label,color,points:rows.filter(e=>Number.isFinite(temperatureValue(e[k]))).map(e=>({at:Number(e.at),value:temperatureValue(e[k]),bt:e.source==='bluetooth'}))})).filter(s=>s.points.length);
+ const series=[['grillTemp','Grilli / uuni / levy','var(--hot)'],['coreTemp','Ruoan sisälämpö','var(--ac)']].map(([k,label,color])=>({k,label,color,points:rows.filter(e=>Number.isFinite(temperatureValue(e[k]))).map(e=>({at:Number(e.at),value:temperatureValue(e[k]),bt:e.source==='bluetooth'}))})).filter(s=>s.points.length);
  const points=series.flatMap(s=>s.points);
  const minData=points.reduce((v,p)=>Math.min(v,p.at),Infinity),maxData=points.reduce((v,p)=>Math.max(v,p.at),-Infinity);
  const minAt=Math.min(Number(x.start)||minData,minData),maxAt=Math.max(minAt+60000,maxData);
@@ -823,9 +893,9 @@ function tempChart(x){
  const btCount=rows.filter(e=>e.source==='bluetooth').length;
  const stats=series.map(s=>{const last=s.points.at(-1),r=s.points.reduce(([a,b],p)=>[Math.min(a,p.value),Math.max(b,p.value)],[Infinity,-Infinity]);return `<div class="tempstat"><small>${s.label}</small><b>${fr(last.value)} °C</b><small>${clk(last.at)} · ${last.bt?'Bluetooth':'Käsin'}</small><small class="temp-range">Min ${fr(r[0])}° · Max ${fr(r[1])}°</small></div>`}).join('');
  const value=(e,k)=>Number.isFinite(temperatureValue(e[k]))?fr(temperatureValue(e[k]))+' °C':'—';
- return `<div class="tempchart"><div class="sec-head"><h2>Lämpötilakäyrä</h2><small>${rows.length} mittausta</small></div><div class="tempstats">${stats}</div><svg viewBox="0 0 320 178" role="img" aria-label="Kirjattujen lämpötilojen kehitys ajan suhteen">${grid}${timeGrid}${plots}</svg><div class="chartlegend">${series.map(s=>`<span><i style="background:${s.color}"></i>${s.label}</span>`).join('')}</div><div class="chart-source">${btCount?'◆ Bluetooth ('+btCount+') · ':''}○ Manuaaliset mittaukset (${rows.length-btCount})<br>Viivat yhdistävät tallennetut mittaukset. Pitkät välit on merkitty katkoviivalla.</div><details><summary>Näytä mittaustaulukko (${rows.length})</summary><div class="chart-table"><table><thead><tr><th>Aika</th><th>Grilli / uuni</th><th>Sisälämpö</th><th>Lähde</th></tr></thead><tbody>${rows.map(e=>`<tr><td>${timeLabel(+e.at)}</td><td>${value(e,'grillTemp')}</td><td>${value(e,'coreTemp')}</td><td>${e.source==='bluetooth'?'BT':'Käsin'}</td></tr>`).join('')}</tbody></table></div></details></div>`;
+ return `<div class="tempchart"><div class="sec-head"><h2>Lämpötilakäyrä</h2><small>${rows.length} mittausta</small></div><div class="tempstats">${stats}</div><svg viewBox="0 0 320 178" role="img" aria-label="Kirjattujen lämpötilojen kehitys ajan suhteen">${grid}${timeGrid}${plots}</svg><div class="chartlegend">${series.map(s=>`<span><i style="background:${s.color}"></i>${s.label}</span>`).join('')}</div><div class="chart-source">${btCount?'◆ Bluetooth ('+btCount+') · ':''}○ Manuaaliset mittaukset (${rows.length-btCount})<br>Viivat yhdistävät tallennetut mittaukset. Pitkät välit on merkitty katkoviivalla.</div><details><summary>Näytä mittaustaulukko (${rows.length})</summary><div class="chart-table"><table><thead><tr><th>Aika</th><th>Grilli / uuni / levy</th><th>Ruoan sisälämpö</th><th>Lähde</th></tr></thead><tbody>${rows.map(e=>`<tr><td>${timeLabel(+e.at)}</td><td>${value(e,'grillTemp')}</td><td>${value(e,'coreTemp')}</td><td>${e.source==='bluetooth'?'BT':'Käsin'}</td></tr>`).join('')}</tbody></table></div></details></div>`;
 }
-function tempFields(d){return `<div class="gr"><label>Grillin / uunin lämpötila (°C)<input id="eventGrillTemp" type="text" inputmode="decimal" placeholder="Esim. 125" value="${esc(d.grillTemp??'')}"></label><label>Ruoan sisälämpötila (°C)<input id="eventCoreTemp" type="text" inputmode="decimal" placeholder="Esim. 70" value="${esc(d.coreTemp??'')}"></label></div>`}
+function tempFields(d){return `<div class="gr"><label>Grillin / uunin / levyn lämpötila (°C)<input id="eventGrillTemp" type="text" inputmode="decimal" placeholder="Esim. 125" value="${esc(d.grillTemp??'')}"></label><label>Ruoan sisälämpötila (°C)<input id="eventCoreTemp" type="text" inputmode="decimal" placeholder="Esim. 70" value="${esc(d.coreTemp??'')}"></label></div>`}
 A.eventtemp=d=>{if(draftEvent(d.owner)){eventDraft.title='Lämpötilamittaus';sheet();setTimeout(()=>$('#eventGrillTemp')?.focus(),40)}};
 document.addEventListener('input',e=>{if(eventDraft?.kind==='event'){if(e.target.id==='eventGrillTemp')eventDraft.grillTemp=e.target.value;if(e.target.id==='eventCoreTemp')eventDraft.coreTemp=e.target.value}});
 // Journal -> recipe; all old entries are eligible too.
@@ -838,7 +908,7 @@ function journalText(e){
 }
 function recipeActions(e){
  const linked=S.r.find(r=>r.id===e.rid);
- return `<section class="j-recipe"><h2>Reseptikirja</h2><p class="mu">${linked?'Tämä kokkaus on liitetty reseptiin '+esc(linked.t)+'.':'Tämä ruoka on päiväkirjassa, mutta ei vielä reseptikirjassa.'}</p><div class="ac">${linked?`<button class="pri" data-a="journalOpenRecipe" data-id="${esc(linked.id)}">Avaa resepti</button><button data-a="journalNewRecipe">Tee uusi resepti</button>`:'<button class="pri" data-a="journalNewRecipe">Tallenna uudeksi reseptiksi</button>'}</div>${S.r.length?`<label>Päivitä olemassa olevaa reseptiä<select id="journalRecipeTarget"><option value="">Valitse resepti</option>${sortedRecipes(S.r).map(r=>`<option value="${esc(r.id)}"${r.id===e.rid?' selected':''}>${esc(r.t)}</option>`).join('')}</select></label><button data-a="journalUpdateRecipe" style="margin-top:8px">Lisää kokkauksen tiedot reseptiin</button>`:''}<button data-a="journalShare" style="display:block;margin-top:8px">Jaa kokkaus tekstinä</button></section>`;
+ return `<section class="j-recipe"><h2>Reseptikirja</h2><p class="mu">${linked?'Tämä kokkaus on liitetty reseptiin '+esc(linked.t)+'.':'Tämä ruoka on päiväkirjassa, mutta ei vielä reseptikirjassa.'}</p><div class="ac">${linked?`<button class="pri" data-a="journalOpenRecipe" data-id="${esc(linked.id)}">Avaa resepti</button><button data-a="journalNewRecipe">Tee uusi resepti</button>`:'<button class="pri" data-a="journalNewRecipe">Tallenna uudeksi reseptiksi</button>'}</div>${S.r.length?`<label>Päivitä olemassa olevaa reseptiä<select id="journalRecipeTarget"><option value="">Valitse resepti</option>${sortedRecipes(S.r).map(r=>`<option value="${esc(r.id)}"${r.id===e.rid?' selected':''}>${esc(recipeChoice(r))}</option>`).join('')}</select></label><button data-a="journalUpdateRecipe" style="margin-top:8px">Lisää kokkauksen tiedot reseptiin</button>`:''}<button data-a="journalShare" style="display:block;margin-top:8px">Jaa kokkaus tekstinä</button></section>`;
 }
 function toRecipeEditor(r){JE=null;eventDraft=null;O=r.id;V='r';sheet();render()}
 A.journalOpenRecipe=d=>{const r=S.r.find(x=>x.id===d.id);if(r)toRecipeEditor(r)};
@@ -848,26 +918,26 @@ A.journalNewRecipe=()=>{
  const tool=TOOLS.includes(e.tool)?e.tool:'',name=String(e.t||'').trim()||'Uusi resepti';
  const parts=base?structuredClone(base.parts):[{name:'',where:tool,min:Math.max(0,+e.min||0),temp:e.temp||'',core:e.core||'',ings:(e.ingredients||[]).map(g=>({n:g.n,a:g.a,u:g.u})),text:n}];
  parts.forEach(p=>p.id=uid());
- const r={id:uid(),t:name,p:base?.p||S.p||4,tot:Math.max(0,+e.min||0)||base?.tot||0,rt:e.rt||0,ph:[...new Set([...(base?.ph||[]),...journalPhotos(e)])],parts,src:'Kokkauspäiväkirja',n:base?[base.n,n].filter(Boolean).join('\n\n'):n,cat:base?.cat||(e.tool==='Kamado'?'Grilli & Kamado':e.tool==='Weber'?'Weber':e.tool==='Uuni'?'Uuni':''),fav:false,ts:Date.now()};
+ const r={id:uid(),t:name,p:base?.p||S.p||4,tot:Math.max(0,+e.min||0)||base?.tot||0,rt:e.rt||0,ph:[...new Set([...(base?.ph||[]),...journalPhotos(e)])],parts,src:'Kokkauspäiväkirja',n:base?[base.n,n].filter(Boolean).join('\n\n'):n,cat:base?.cat||(e.tool==='Kamado'?'Grilli & Kamado':e.tool==='Weber'?'Weber':e.tool==='Uuni'?'Uuni':''),fav:false,ts:Date.now(),cookedOn:dateInputValue(e.start||e.d)};
  S.r.push(r);e.rid=r.id;save();toRecipeEditor(r);toast('Resepti tallennettu. Täydennä puuttuvat ainekset ja ohjeet.');
 };
 function recipeSnapshot(r){return {at:Date.now(),t:r.t,p:r.p,tot:r.tot,rt:r.rt,ph:structuredClone(r.ph||[]),parts:structuredClone(r.parts||[]),src:r.src,n:r.n,link:r.link,cat:r.cat,fav:r.fav}}
 A.journalUpdateRecipe=()=>{
  const e=jcur(),r=S.r.find(r=>r.id===$('#journalRecipeTarget')?.value);if(!e||!r)return toast('Valitse resepti');
- const memo=journalText(e),when=new Date(e.d).toLocaleDateString('fi-FI');
+ const memo=journalText(e),when=shortDate(e.d);
  if(!confirm('Lisätäänkö kokkauksen kuvat ja muistiinpanot reseptiin '+r.t+'? Ainekset ja valmistusohjeet säilyvät. Aiempi versio jää historiaan.'))return;
  r.revisions=Array.isArray(r.revisions)?r.revisions:[];r.revisions.push(recipeSnapshot(r));
- r.n=[r.n,'Kokkaus '+when+(e.min?' · '+e.min+' min':'')+(memo?'\n'+memo:'')].filter(Boolean).join('\n\n');
+ r.n=[r.n,'Kokkaus '+when+(e.min?' · '+dh(e.min*60):'')+(memo?'\n'+memo:'')].filter(Boolean).join('\n\n');
  r.ph=[...new Set([...(r.ph||[]),...journalPhotos(e)])];e.rid=r.id;save();toRecipeEditor(r);toast('Resepti päivitetty');
 };
 function recipeHistory(r){return `<details><summary>Versiohistoria (${r.revisions?.length||0})</summary><div class="ac"><button data-a="snapshotRecipe">Tallenna nykyinen versio</button></div>${(r.revisions||[]).map((ver,i)=>`<div class="cc" style="margin-top:8px"><b>${esc(ver.t)}</b><small>${new Date(ver.at).toLocaleString('fi-FI')}</small><button data-a="restoreRevision" data-i="${i}">Palauta tämä versio</button></div>`).reverse().join('')}</details>`}
 A.snapshotRecipe=()=>{const r=cur();if(!r)return;r.revisions=r.revisions||[];r.revisions.push(recipeSnapshot(r));save();sheet();toast('Versio tallennettu')};
 A.restoreRevision=d=>{const r=cur(),v=r?.revisions?.[+d.i];if(!v||!confirm('Palautetaanko tämä reseptiversio? Nykyinen versio tallennetaan ensin historiaan.'))return;r.revisions.push(recipeSnapshot(r));for(const k of ['t','p','tot','rt','ph','parts','src','n','link','cat','fav'])if(k in v)r[k]=structuredClone(v[k]);save();sheet();render();toast('Reseptiversio palautettu')};
-A.journalShare=async()=>{const e=jcur();if(!e)return;const text=[e.t,new Date(e.d).toLocaleDateString('fi-FI'),e.tool,e.min?'Kesto '+e.min+' min':'',journalText(e)].filter(Boolean).join('\n');try{if(navigator.share){await navigator.share({title:e.t,text});return}}catch(err){if(err?.name==='AbortError')return}toast(await cp(text)?'Kokkaus kopioitu leikepöydälle':'Kopiointi ei onnistunut')};
+A.journalShare=async()=>{const e=jcur();if(!e)return;const text=[e.t,shortDate(e.d),e.tool,e.min?'Kesto '+dh(e.min*60):'',journalText(e)].filter(Boolean).join('\n');try{if(navigator.share){await navigator.share({title:e.t,text});return}}catch(err){if(err?.name==='AbortError')return}toast(await cp(text)?'Kokkaus kopioitu leikepöydälle':'Kopiointi ei onnistunut')};
 function recipeReadMode(r){
  const rParts=r.parts||[],idx=Math.max(0,Math.min(rParts.length-1,eventDraft?.step||0)),p=rParts[idx];
  return `<div class="sp"><div class="bar"><button data-a="cancelDraft">‹ Takaisin</button><button data-a="wl">Näyttö ${wl?'päällä':'hereille'}</button></div><h1>${esc(r.t)}</h1>${prepHtml(prepItems('r:'+r.id),'r:'+r.id)}
- ${p?`<section class="stepbox"><small class="mu">Osa ${idx+1} / ${rParts.length}</small><h2>${esc(p.name||'Valmistus')}</h2><small class="mu">${esc([p.where,p.min?p.min+' min':'',p.temp,p.core?'Sisälämpö '+p.core:''].filter(Boolean).join(' · '))}</small><p class="recipe-instructions" style="font-size:19px">${esc(p.text||'Ei valmistusohjetta.')}</p><div class="ac"><button data-a="readStep" data-dir="-1" ${idx===0?'disabled':''}>‹ Edellinen</button><button class="pri" data-a="readStep" data-dir="1" ${idx>=rParts.length-1?'disabled':''}>Seuraava ›</button></div></section>`:''}
+ ${p?`<section class="stepbox"><small class="mu">Osa ${idx+1} / ${rParts.length}</small><h2>${esc(p.name||'Valmistus')}</h2><small class="mu">${esc([p.where,p.min?dh(p.min*60):'',p.temp?'Grillin / uunin / levyn lämpö '+p.temp:'',p.core?'Ruoan sisälämpö '+p.core:''].filter(Boolean).join(' · '))}</small><p class="recipe-instructions" style="font-size:19px">${esc(p.text||'Ei valmistusohjetta.')}</p><div class="ac"><button data-a="readStep" data-dir="-1" ${idx===0?'disabled':''}>‹ Edellinen</button><button class="pri" data-a="readStep" data-dir="1" ${idx>=rParts.length-1?'disabled':''}>Seuraava ›</button></div></section>`:''}
  ${r.n?`<section class="stepbox"><h2>Muistiinpanot</h2><p class="recipe-instructions">${esc(r.n)}</p></section>`:''}</div>`;
 }
 A.recipeRead=d=>{const r=d.id?S.r.find(r=>r.id===d.id):cur();if(!r)return;eventDraft={kind:'read',recipeId:r.id,step:0};sheet()};
@@ -911,7 +981,7 @@ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if
 
 // Ruokakirja 2.3 — optional local A550 Bluetooth recording.
 const BT_SERVICE='00006301-0000-0041-4c50-574953450000', BT_NOTIFY='00006302-0000-0041-4c50-574953450000', BT_WRITE='00006303-0000-0041-4c50-574953450000';
-const BT_INTERVALS=[0,1,5,10,15], BT_ROLES=['core','grill','off'], BT_NAMES={core:'Sisälämpö',grill:'Grilli / uuni',off:'Ei käytössä'}, BT_POLL=5000, BT_STALE=25000;
+const BT_INTERVALS=[0,1,5,10,15], BT_ROLES=['core','grill','off'], BT_NAMES={core:'Ruoan sisälämpö',grill:'Grilli / uuni / levy',off:'Ei käytössä'}, BT_POLL=5000, BT_STALE=25000;
 let btSession=null;
 const btNotices=new Map();
 function btConfig(x){
@@ -953,31 +1023,71 @@ function btPanel(x){
  const id=esc(x.id);
  if(!x.bt)return `<button class="bt-enable" data-a="btEnable" data-id="${id}">＋ Bluetooth-lämpömittari</button>`;
  const c=btConfig(x);
- return `<section class="bt-panel"><div class="bt-heading"><h2>Bluetooth-lämpömittari</h2><button class="quiet" data-a="btDisable" data-id="${id}">Piilota</button></div><div class="bt-model">Clas Ohlson A550 / Grill Smart</div><div id="bt-status-${id}">${btStatusHtml(x)}</div><div class="bt-readings" id="bt-live-${id}">${btLiveHtml(x)}</div><div class="bt-settings"><label>Anturi 1<select data-bt="role0" data-id="${id}">${BT_ROLES.map(r=>`<option value="${r}" ${r===c.roles[0]?'selected':''}>${BT_NAMES[r]}</option>`).join('')}</select></label><label>Anturi 2<select data-bt="role1" data-id="${id}">${BT_ROLES.map(r=>`<option value="${r}" ${r===c.roles[1]?'selected':''}>${BT_NAMES[r]}</option>`).join('')}</select></label></div><label>Tallenna mittaus<select data-bt="interval" data-id="${id}">${BT_INTERVALS.map(v=>`<option value="${v}" ${c.interval===v?'selected':''}>${v===0?'Vain Mittaa nyt -painikkeesta':v+' min välein'}</option>`).join('')}</select></label><div id="bt-controls-${id}">${btControls(x)}</div><p class="bt-warning">Pidä sovellus näkyvissä ja näyttö päällä. Taustalla mittaus voi keskeytyä.</p><details class="bt-help"><summary>Yhdistämisohje ja huomio</summary><p>Sulje Grill Smart ja Bluetooth-testisivu. Käynnistä mittari. Ensimmäisellä kerralla paina PAIR juuri ennen yhdistämistä ja valitse GS_-alkuinen laite. Yhdistä uudelleen tarvittaessa.</p><p>Pidä Ruokakirja näkyvissä ja näyttö päällä. Lukitus tai taustalle siirtyminen voi keskeyttää mittaukset. Älä käytä Ruokakirjaa ainoana kypsyyden tai hälytyksen varmistuksena.</p></details></section>`;
+ return `<section class="bt-panel"><div class="bt-heading"><h2>Bluetooth-lämpömittari</h2><button class="quiet" data-a="btDisable" data-id="${id}">Piilota</button></div><div class="bt-model">Clas Ohlson A550 / Grill Smart</div><div id="bt-status-${id}">${btStatusHtml(x)}</div><div class="bt-readings" id="bt-live-${id}">${btLiveHtml(x)}</div><div class="bt-settings"><label>Anturi 1<select data-bt="role0" data-id="${id}">${BT_ROLES.map(r=>`<option value="${r}" ${r===c.roles[0]?'selected':''}>${BT_NAMES[r]}</option>`).join('')}</select></label><label>Anturi 2<select data-bt="role1" data-id="${id}">${BT_ROLES.map(r=>`<option value="${r}" ${r===c.roles[1]?'selected':''}>${BT_NAMES[r]}</option>`).join('')}</select></label></div><label>Tallenna mittaus<select data-bt="interval" data-id="${id}">${BT_INTERVALS.map(v=>`<option value="${v}" ${c.interval===v?'selected':''}>${v===0?'Vain Mittaa nyt -painikkeesta':v+' min välein'}</option>`).join('')}</select></label><div id="bt-controls-${id}">${btControls(x)}</div><p class="bt-warning">Ruokakirja yrittää palauttaa yhteyden näkyvissä ollessaan ja ottaa unohtuneen määräaikaisen mittauksen palatessa. Lukittu näyttö voi keskeyttää mittauksen.</p><details class="bt-help"><summary>Yhdistämisohje ja huomio</summary><p>Sulje Grill Smart ja Bluetooth-testisivu. Käynnistä mittari. Ensimmäisellä kerralla paina PAIR juuri ennen yhdistämistä ja valitse GS_-alkuinen laite. Jos yhteys katkeaa, Ruokakirja yrittää yhdistää aiemmin valittuun mittariin automaattisesti sovelluksen ollessa näkyvissä. Tarvittaessa yhdistä käsin.</p><p>Pidä Ruokakirja näkyvissä ja näyttö päällä. Lukitus tai taustalle siirtyminen voi keskeyttää mittaukset. Älä käytä Ruokakirjaa ainoana kypsyyden tai hälytyksen varmistuksena.</p></details></section>`;
 }
 function btRefresh(){
- if(!S||restoring||V!=='k')return;
+ if(!S||restoring||V!=='a')return;
  for(const x of S.tm){if(!x.bt||x.stopped||x.quick)continue;btSet('bt-status-'+x.id,btStatusHtml(x));btSet('bt-live-'+x.id,btLiveHtml(x));btSet('bt-controls-'+x.id,btControls(x))}
 }
 function btChartRefresh(x){
- if(V!=='k')return;
+ if(V!=='a')return;
  const el=document.getElementById('measure-chart-'+x.id),tl=document.getElementById('measure-events-'+x.id);
  if(el){const open=el.querySelector('details')?.open;el.innerHTML=tempChart(x);if(open&&el.querySelector('details'))el.querySelector('details').open=true}
  if(tl)tl.innerHTML=eventsHtml(x.events,x.start,'t:'+x.id);
 }
-function btStop(s,message='Yhteys katkaistu'){
- if(!s||btSession!==s)return;
- btSession=null;s.ready=false;clearTimeout(s.timer);
- if(s.waiter){const w=s.waiter;s.waiter=null;clearTimeout(w.timer);w.reject(new Error('Yhteys katkaistu'))}
+// Remember only the device already selected by the user and its cooking ID, on this device.
+const BT_RESUME_KEY='ruokakirja-bt-resume-v1', BT_RETRY=[1000,3000,8000,15000,30000];
+let btResuming=false,btIntent=0;
+function btRemember(s){if(!btAlive(s)||!s.device?.id)return;try{localStorage.setItem(BT_RESUME_KEY,JSON.stringify({owner:s.owner,device:s.device.id}))}catch{}}
+function btForget(owner){try{const p=JSON.parse(localStorage.getItem(BT_RESUME_KEY)||'null');if(!p||p.owner===owner)localStorage.removeItem(BT_RESUME_KEY)}catch{}}
+function btNew(owner,message){return {owner,message,live:[null,null],ready:false,running:false,manualRequested:false,saving:false,nextAt:0,failures:0,retries:0,retryTimer:null,connecting:false,dropping:false}}
+function btClearConnection(s){
+ s.ready=false;clearTimeout(s.timer);s.timer=null;
+ if(s.waiter){const w=s.waiter;s.waiter=null;clearTimeout(w.timer);w.reject(new Error('Yhteys katkesi'))}
  try{s.characteristic?.removeEventListener('characteristicvaluechanged',s.receive)}catch{}
+ s.characteristic=null;s.writer=null;s.live=[null,null];
+}
+function btStop(s,message='Yhteys katkaistu'){
+ if(!s||btSession!==s)return;btSession=null;++btIntent;btClearConnection(s);clearTimeout(s.retryTimer);s.retryTimer=null;
  try{s.device?.removeEventListener('gattserverdisconnected',s.disconnected);if(s.device?.gatt?.connected)s.device.gatt.disconnect()}catch{}
- btNotices.set(s.owner,message);btRefresh();
+ btForget(s.owner);btNotices.set(s.owner,message);btRefresh();
+}
+function btQueueRetry(s,delay){
+ if(!btAlive(s)||s.ready||!s.device||s.retryTimer||document.hidden)return;
+ if(s.retries>=BT_RETRY.length){btStop(s,'Automaattinen yhdistäminen ei onnistunut. Yhdistä mittari uudelleen.');return}
+ s.retryTimer=setTimeout(()=>{s.retryTimer=null;if(!btAlive(s)||document.hidden)return;
+  if(s.connecting||s.running){btQueueRetry(s,500);return}
+  s.retries++;btOpenDevice(s,true);
+ },delay??BT_RETRY[s.retries]);
+}
+function btLost(s,message='Yhteys katkesi. Yritetään yhdistää uudelleen…'){
+ if(!btAlive(s)||s.dropping)return;
+ s.dropping=true;btClearConnection(s);s.message=message;s.failures=0;
+ // Explicit disconnect when the protocol stopped responding, but suppress its generated event.
+ try{if(s.device?.gatt?.connected)s.device.gatt.disconnect()}catch{}
+ s.dropping=false;btRefresh();btQueueRetry(s);
 }
 function btHousekeeping(){
  if(btSession&&!btAlive(btSession))btStop(btSession);
- else if(btSession?.ready&&!btSession.device?.gatt?.connected)btStop(btSession,'Yhteys katkesi. Yhdistä uudelleen.');
+ else if(btSession?.ready&&!btSession.device?.gatt?.connected)btLost(btSession);
  if(btSession)btRefresh();
 }
+function btSelectDevice(s,dev){s.device=dev;s.disconnected=()=>{if(!s.dropping)btLost(s)};dev.addEventListener('gattserverdisconnected',s.disconnected)}
+async function btResume(){
+ if(!S||restoring||document.hidden||btSession||btResuming||typeof navigator.bluetooth?.getDevices!=='function')return;
+ let p;try{p=JSON.parse(localStorage.getItem(BT_RESUME_KEY)||'null')}catch{return}
+ const x=p&&S.tm.find(t=>t.id===p.owner&&!t.stopped&&!t.quick&&t.bt);
+ if(!x){if(p)btForget(p.owner);return}
+ btResuming=true;const intent=btIntent;
+ try{
+  const devices=await navigator.bluetooth.getDevices();
+  if(btIntent!==intent||btSession||document.hidden||!S.tm.some(t=>t.id===x.id&&!t.stopped&&t.bt))return;
+  const dev=devices.find(d=>d.id===p.device);if(!dev)return;
+  const s=btNew(x.id,'Yhdistetään aiemmin valittuun mittariin…');btSession=s;btSelectDevice(s,dev);btRefresh();await btOpenDevice(s,true)
+ }catch{}finally{btResuming=false}
+}
+function btOnVisible(){if(document.hidden||restoring||!S)return;const s=btSession;if(s){if(btReady(s)){if(!s.running)btRun(s)}else if(s.ready)btLost(s);else btQueueRetry(s,0)}else btResume()}
+document.addEventListener('visibilitychange',btOnVisible);
 function btReceive(s,e){
  if(!btAlive(s)||!s.waiter)return;
  const d=e.target.value;if(!d)return;const a=new Uint8Array(d.buffer,d.byteOffset,d.byteLength).slice();
@@ -1026,23 +1136,29 @@ async function btProtocol(s){
  if(ack.length!==5||ack[3]!==s.nonce)throw new Error('Pariliitos ei täsmää');
  const clock=await btRequest(s,0xAA,A550.clockPayload(s.nonce),0x8A);
  if(clock.length!==5||clock[3]!==s.nonce)throw new Error('Kellon synkronointi epäonnistui');
- if(!btAlive(s))return;s.ready=true;s.nextAt=Date.now();btState(s,'Yhdistetty: '+s.device.name);await btRun(s);
+ if(!btAlive(s))return;s.ready=true;s.retries=0;s.failures=0;const x=btOwner(s),c=btConfig(x);if(!s.nextAt){const last=(x.events||[]).filter(e=>e.source==='bluetooth'&&Number.isFinite(+e.at)).reduce((n,e)=>Math.max(n,+e.at),0);s.nextAt=c.interval&&last?last+c.interval*60000:Date.now()}btRemember(s);btState(s,'Yhdistetty: '+s.device.name);
 }
-A.btConnect=async d=>{
- const x=S.tm.find(x=>x.id===d.id&&!x.stopped&&!x.quick&&x.bt);if(!x||btSession)return;
- if(!navigator.bluetooth)return toast('Avaa Ruokakirja Androidin Chromessa');
- const s={owner:x.id,message:'Valitse GS_-alkuinen mittari…',live:[null,null],ready:false,running:false,manualRequested:false,saving:false,nextAt:0,failures:0};btSession=s;btRefresh();
+async function btOpenDevice(s,retrying){
+ if(!btAlive(s)||s.connecting||!s.device)return;
+ s.connecting=true;clearTimeout(s.retryTimer);s.retryTimer=null;btClearConnection(s);
  try{
-  const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'GS_'}],optionalServices:[BT_SERVICE]});
-  if(!btAlive(s))return;
-  s.device=dev;s.disconnected=()=>btStop(s,'Yhteys katkesi. Yhdistä uudelleen.');dev.addEventListener('gattserverdisconnected',s.disconnected);
-  btState(s,'Yhdistetään '+dev.name+'…');
+  const dev=s.device;btState(s,(retrying?'Yhdistetään uudelleen ':'Yhdistetään ')+(dev.name||'mittari')+'…');
   const server=await dev.gatt.connect();if(!btAlive(s)){if(!btSession||btSession.device!==dev)dev.gatt.disconnect();return}
   const service=await server.getPrimaryService(BT_SERVICE);if(!btAlive(s))return;
   s.characteristic=await service.getCharacteristic(BT_NOTIFY);if(!btAlive(s))return;
   s.writer=await service.getCharacteristic(BT_WRITE);if(!btAlive(s))return;
   s.receive=e=>btReceive(s,e);s.characteristic.addEventListener('characteristicvaluechanged',s.receive);await s.characteristic.startNotifications();
   if(btAlive(s))await btProtocol(s);
+ }catch(e){if(btAlive(s)){if(retrying){btLost(s,'Yhdistäminen ei vielä onnistunut. Yritetään uudelleen…')}else btStop(s,e.message||'Yhdistäminen epäonnistui')}}
+ finally{s.connecting=false;if(btReady(s))btRun(s);else if(retrying&&btAlive(s))btQueueRetry(s)}
+}
+A.btConnect=async d=>{
+ const x=S.tm.find(x=>x.id===d.id&&!x.stopped&&!x.quick&&x.bt);if(!x||btSession)return;
+ if(!navigator.bluetooth)return toast('Avaa Ruokakirja Androidin Chromessa');
+ ++btIntent;const s=btNew(x.id,'Valitse GS_-alkuinen mittari…');btSession=s;btRefresh();
+ try{
+  const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'GS_'}],optionalServices:[BT_SERVICE]});
+  if(!btAlive(s))return;btSelectDevice(s,dev);await btOpenDevice(s,false)
  }catch(e){if(btAlive(s))btStop(s,e.name==='NotFoundError'?'Yhdistäminen peruttiin.':(e.message||'Yhdistäminen epäonnistui'))}
 };
 function btSchedule(s,delay=BT_POLL){if(!btReady(s))return;clearTimeout(s.timer);s.timer=setTimeout(()=>btRun(s),delay)}
@@ -1061,7 +1177,7 @@ async function btRun(s){
   }
   if(!btReady(s))return;
   s.failures=errors===2?s.failures+1:0;
-  if(s.failures>=3){btStop(s,'Mittari ei vastaa. Yhdistä uudelleen.');return}
+  if(s.failures>=3){btLost(s,'Mittari ei vastaa. Yritetään yhdistää uudelleen…');return}
   const x=btOwner(s),c=btConfig(x),now=Date.now(),due=c.interval>0&&now>=s.nextAt;
   s.message=errors?'Mittaus viivästyy · tarkista anturit':'Yhdistetty: '+s.device.name;
   if(requested||due){
@@ -1075,7 +1191,7 @@ async function btRun(s){
   }
  }finally{
   s.saving=false;s.running=false;
-  if(btReady(s)){btRefresh();btSchedule(s,s.manualRequested?0:BT_POLL)}
+  if(btReady(s)){btRefresh();btSchedule(s,s.manualRequested?0:BT_POLL)}else if(btAlive(s))btQueueRetry(s)
  }
 }
 A.btEnable=d=>{const x=S.tm.find(x=>x.id===d.id&&!x.stopped&&!x.quick);if(!x)return;x.bt=btConfig(x);save();render()};
